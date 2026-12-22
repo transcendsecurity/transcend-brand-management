@@ -28,11 +28,10 @@ Transcend Security Solutions is a Phoenix-based integrated security company: gua
 
 ## Logo
 - Never re-create, recolor, rotate, or distort. Clear space at least the logotype height on every side.
-- Horizontal logo: documents, web, general marketing; top left preferred (bottom left or bottom center allowed).
-- Vertical logo: events, partnerships, co-branded; bottom center preferred.
+- Horizontal (long) logo: top left only, on every channel.
+- Stacked (vertical) logo: bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU.
 - Logomark (Transcend T sphere) alone: social posts that don't promote a service, products, wraps.
 - Logotype is Black on Cloud and light grounds; White on Transcend Blue, American Jean, or photography.
-- Social posts: the logo may sit anywhere with clear space; top left or bottom left preferred.
 
 ## Social posts
 - Instagram feed 4:5 (1080 x 1350); the same design goes to Facebook and LinkedIn.
@@ -67,12 +66,12 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 ## File naming
 Every file name is all lowercase (including the extension). Underscores separate fields, and hyphens join words inside a field. A file must match one of these patterns:
 
-1. Document: `tss-yyyy-yy_[department initial]xm_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_sxm_onepager_mobile-surveillance-trailers_final.pdf`
-2. Social campaign: `yyyy-mm-dd-tss-platform_campaign_version`, e.g. `2026-12-22-tss-ig_ready365_v2.png`
-3. Social campaign with category: `yyyy-mm-dd_-tss-platform_campaigncategory_topic-with-hyphens_version`, e.g. `2026-12-22_-tss-li_ready365_fire-safety_v1.png`
-4. Sized variant: `yyyy-mm-dd_platform-size_campaign_version`, e.g. `2026-12-22_ig-1080x1350_ready365_v3.jpg`
-5. Brand asset: `tss (or the brand name)_assettype_variant-context`, e.g. `tss_logo_horizontal-white.png`
-6. Dated brand asset: `tss (or the brand name)_assettype_variant-context_yyyy-mm-dd`, e.g. `tss_template_ig-post_2026-12-01.png`
+1. Internal documents: `tss-yyyy-yy_[department initial]xm_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_sxm_onepager_mobile-surveillance-trailers_final.pdf`
+2. Images and social files: `yyyy-mm-dd-tss-platform_campaign_version`, e.g. `2026-12-22-tss-ig_ready365_v2.png`
+3. Long-form public content: `yyyy-mm-dd_-tss-platform_campaigncategory_topic-with-hyphens_version`, e.g. `2026-12-22_-tss-li_ready365_fire-safety_v1.png`
+4. Digital public content (media): `yyyy-mm-dd_platform-size_campaign_version`, e.g. `2026-12-22_ig-1080x1350_ready365_v3.jpg`
+5. Brand management assets: `tss (or the brand name)_assettype_variant-context`, e.g. `tss_logo_horizontal-white.png`
+6. Brand management assets, dated: `tss (or the brand name)_assettype_variant-context_yyyy-mm-dd`, e.g. `tss_template_ig-post_2026-12-01.png`
 
 Platforms: ig, fb, li, tt, yt, linktree, web, email, print. Versions: v1, v2, and so on. Stages: draft, review, final. Dates must be real calendar dates.
 A name that matches no pattern is a Fix; give a suggested name. A name that matches but has capitals, an unknown platform or stage, or an impossible date is a Check.
@@ -103,10 +102,10 @@ A name that matches no pattern is a Fix; give a suggested name. A name that matc
 
 - **b-logo-file · Logo used as supplied**: The official Transcend logo (sphere "Transcend T" plus logotype) is not re-created, recoloured, rotated, stretched, outlined, or given effects.
 - **b-logo-color · Logo version for the background**: Black logotype files on Cloud and light grounds; White logotype files on Transcend Blue, American Jean, or photography.
-- **b-logo-place · Logo placement and clear space**: Clear space is at least the logotype height on every side. Horizontal logo top left (or bottom left/centre); vertical logo bottom centre (events, partnerships). On social posts the logo may sit anywhere as long as it keeps its clear space; top left or bottom left is preferred, so another position is at most a warn, never a fail.
-- **b-logo-type · Right logo for the piece**: The logomark alone is for social posts that do not promote a service (and products or wraps); service posts use the full logo.
+- **b-logo-place · Logo placement and clear space**: Clear space is at least the logotype height on every side. The horizontal (long) logo goes top left only. The stacked (vertical) logo goes bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU beneath it. This applies to every channel, social included: any other position is a fail.
+- **b-logo-type · Right logo for the piece**: The logomark alone is for social posts that do not promote a service, and for products or wraps where the logotype cannot fit or the full logo already appears at least twice. Service posts use the full logo.
 - **b-palette · Brand palette**: Graphic colours (fills, type, shapes, overlays) come from the brand palette. Photography can carry its own colours.
-- **b-color-rules · Colour rules**: Ciel Blue is never body text on light grounds (fills, accents, or text on dark only). G-Shock orange is only for Fire Watch Operations; Blaze is digital only and never paired with G-Shock. Cloud #f6f6f6 is preferred over pure white for backgrounds. Text on light grounds is never lighter than Shade #707070.
+- **b-color-rules · Colour rules**: Ciel Blue is never body text on light grounds (fills, accents, or text on dark only). G-Shock orange #e35a15 is only for Fire Watch Operations. Text on a G-Shock fill is Black, never white or Cloud. G-Shock as text sits only on Cloud or Dust Bunny and only at 24px+ (18.66px+ bold), never at body size. Blaze is digital only, takes Black text, and is never paired with G-Shock. Cloud #f6f6f6 is preferred over pure white for backgrounds. Text on light grounds is never lighter than Shade #707070.
 - **b-highlight · One highlight per headline**: At most one word or number per headline is picked out in Ciel Blue; no coloured words beyond that.
 - **b-fonts · Brand typefaces**: Only Microgramma Extd (Bold/Medium, headlines), Inter (headlines in Bold, subheads SemiBold, body Regular), and Mozilla Text (numbers, phone numbers, emails, H3 in Bold).
 - **b-font-rules · Type rules**: Microgramma Bold is all caps in print; on screen caps or standard case. Inter is always standard capitalisation, and Inter headlines run in sentence case. Phone numbers such as (866) WE SEE YOU and runs of numbers are in Mozilla Text. Type is never stretched, condensed, or heavily tracked.
