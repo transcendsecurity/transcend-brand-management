@@ -64,7 +64,7 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 - Slides: 1920 x 1080.
 
 ## File naming
-Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM) and social platform codes (IG, FB, LI, TT, YT, LT for Linktree). Other platforms stay lowercase: web, email, print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
+Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM) and social platforms (IG, FB, LI, TT, YT, and LinkTree written in full). Other platforms stay lowercase: web, email, print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
 
 1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring. Stage: wip, or a version like v1.
 2. Images and social files: `yyyy-mm-dd-tss-PLATFORM_campaign_version`, e.g. `2026-12-22-tss-IG_ready365_v2.png`
