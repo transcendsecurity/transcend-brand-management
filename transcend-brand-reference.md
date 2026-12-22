@@ -64,6 +64,19 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 - One-pager: 8.5 x 11 in portrait, PDF or 2550 x 3300px (300 dpi). Body at least 9pt, margins at least 0.5 in, horizontal logo top left, contact block with website and phone in Mozilla Text.
 - Slides: 1920 x 1080.
 
+## File naming
+Every file name is all lowercase (including the extension). Underscores separate fields, and hyphens join words inside a field. A file must match one of these patterns:
+
+1. Document: `tss-yyyy-yy_[department initial]xm_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_sxm_onepager_mobile-surveillance-trailers_final.pdf`
+2. Social campaign: `yyyy-mm-dd-tss-platform_campaign_version`, e.g. `2026-12-22-tss-ig_ready365_v2.png`
+3. Social campaign with category: `yyyy-mm-dd_-tss-platform_campaigncategory_topic-with-hyphens_version`, e.g. `2026-12-22_-tss-li_ready365_fire-safety_v1.png`
+4. Sized variant: `yyyy-mm-dd_platform-size_campaign_version`, e.g. `2026-12-22_ig-1080x1350_ready365_v3.jpg`
+5. Brand asset: `tss (or the brand name)_assettype_variant-context`, e.g. `tss_logo_horizontal-white.png`
+6. Dated brand asset: `tss (or the brand name)_assettype_variant-context_yyyy-mm-dd`, e.g. `tss_template_ig-post_2026-12-01.png`
+
+Platforms: ig, fb, li, tt, yt, linktree, web, email, print. Versions: v1, v2, and so on. Stages: draft, review, final. Dates must be real calendar dates.
+A name that matches no pattern is a Fix; give a suggested name. A name that matches but has capitals, an unknown platform or stage, or an impossible date is a Check.
+
 ## The 34 rules the checker scores
 
 ### Readability
