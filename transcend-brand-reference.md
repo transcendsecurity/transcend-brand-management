@@ -64,17 +64,17 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 - Slides: 1920 x 1080.
 
 ## File naming
-Every file name is all lowercase (including the extension). Underscores separate fields, and hyphens join words inside a field. A file must match one of these patterns:
+Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM) and social platform codes (IG, FB, LI, TT, YT, LT for Linktree). Other platforms stay lowercase: web, email, print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
 
-1. Internal documents: `tss-yyyy-yy_[department initial]xm_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_sxm_onepager_mobile-surveillance-trailers_final.pdf`
-2. Images and social files: `yyyy-mm-dd-tss-platform_campaign_version`, e.g. `2026-12-22-tss-ig_ready365_v2.png`
-3. Long-form public content: `yyyy-mm-dd_-tss-platform_campaigncategory_topic-with-hyphens_version`, e.g. `2026-12-22_-tss-li_ready365_fire-safety_v1.png`
-4. Digital public content (media): `yyyy-mm-dd_platform-size_campaign_version`, e.g. `2026-12-22_ig-1080x1350_ready365_v3.jpg`
+1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring. Stage: wip, or a version like v1.
+2. Images and social files: `yyyy-mm-dd-tss-PLATFORM_campaign_version`, e.g. `2026-12-22-tss-IG_ready365_v2.png`
+3. Long-form public content: `yyyy-mm-dd-tss-PLATFORM_campaigncategory_topic-with-hyphens_version`, e.g. `2026-12-22-tss-LI_ready365_fire-safety_v1.png`
+4. Digital public content (media): `yyyy-mm-dd_PLATFORM-size_campaign_version`, e.g. `2026-12-22_LI-1200x627_ready365_v3.jpg`
 5. Brand management assets: `tss (or the brand name)_assettype_variant-context`, e.g. `tss_logo_horizontal-white.png`
 6. Brand management assets, dated: `tss (or the brand name)_assettype_variant-context_yyyy-mm-dd`, e.g. `tss_template_ig-post_2026-12-01.png`
 
-Platforms: ig, fb, li, tt, yt, linktree, web, email, print. Versions: v1, v2, and so on. Stages: draft, review, final. Dates must be real calendar dates.
-A name that matches no pattern is a Fix; give a suggested name. A name that matches but has capitals, an unknown platform or stage, or an impossible date is a Check.
+Versions: v1, v2, and so on. Dates must be real calendar dates.
+A name that matches no pattern is a Fix; give a suggested name. A name that matches but has the wrong capitals, an unknown department, platform, or stage, a wrong year range, or an impossible date is a Check; give the corrected name.
 
 ## The 34 rules the checker scores
 
