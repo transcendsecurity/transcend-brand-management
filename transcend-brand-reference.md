@@ -67,13 +67,13 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM) and social platforms (IG, FB, LI, TT, YT, and LinkTree written in full). Other platforms are in sentence case: Web, Email, Print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
 
 1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring. Stage: wip, or a version like v1.
-2. Images and social files: `yyyy-mm-dd-tss-PLATFORM_campaign_version`, e.g. `2026-12-22-tss-IG_ready365_v2.png`
-3. Long-form public content: `yyyy-mm-dd-tss-PLATFORM_campaigncategory_topic-with-hyphens_version`, e.g. `2026-12-22-tss-LI_ready365_fire-safety_v1.png`
-4. Digital public content (media): `yyyy-mm-dd_PLATFORM-size_campaign_version`, e.g. `2026-12-22_LI-1200x627_ready365_v3.jpg`
+2. Images and social files: `yyyymmdd-tss-PLATFORM_campaign_version`, e.g. `20261222-tss-IG_ready365_v2.png`
+3. Long-form public content: `yyyymmdd-tss-PLATFORM_campaigncategory_topic-with-hyphens_version`, e.g. `20261222-tss-LI_ready365_fire-safety_v1.png`
+4. Digital public content (media): `yyyymmdd_PLATFORM-size_campaign_version`, e.g. `20261222_LI-1200x627_ready365_v3.jpg`
 5. Brand management assets: `tss (or the brand name)_assettype_variant-context`, e.g. `tss_logo_horizontal-white.png`
-6. Brand management assets, dated: `tss (or the brand name)_assettype_variant-context_yyyy-mm-dd`, e.g. `tss_template_ig-post_2026-12-01.png`
+6. Brand management assets, dated: `tss (or the brand name)_assettype_variant-context_yyyymmdd`, e.g. `tss_template_ig-post_20261201.png`
 
-Versions: v1, v2, and so on. Dates must be real calendar dates.
+Versions: v1, v2, and so on. Dates are written yyyymmdd with no hyphens (20261228) and must be real calendar dates.
 A name that matches no pattern is a Fix; give a suggested name. A name that matches but has the wrong capitals, an unknown department, platform, or stage, a wrong year range, or an impossible date is a Check; give the corrected name.
 
 ## The 34 rules the checker scores

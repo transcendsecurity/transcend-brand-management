@@ -7,3 +7,34 @@ The single source for the Transcend Security brand design checker.
 - `gpt-action-schema.yaml`: the GPT Action that fetches the reference from this repo.
 
 Keep rule ids (`r-`, `d-`, `b-`, `c-`) stable so reports stay comparable. When a rule changes here, ask Claude to update the Claude checker to match.
+
+## Pocket Brand Manager
+
+A brand check app for coworkers outside Marketing who make their own pieces. It runs in the browser and in Microsoft Teams. Files are checked on the person's device and are never uploaded.
+
+- `docs/`: the app (`index.html`, `app.js`, `app.css`, `assets/`), served by GitHub Pages.
+- `docs/teams-config.html`: the setup page Teams shows when the app is added to a channel.
+- `teams/`: the Teams app package (`manifest.json`, `color.png`, `outline.png`, and `pocket-brand-manager-teams-app.zip`).
+
+### What it checks
+
+1. Size and shape for where the piece runs (feed 1080 × 1350, square, Story or Reel, one-pager).
+2. File name against the naming patterns, with a suggested name.
+3. Colors against the brand palette, including the G-Shock rules for Fire Watch.
+4. The caption against the voice and word list (optional).
+5. Logo and fonts as a guided self-check, since they can't be checked reliably from pixels.
+
+The rules live in `docs/app.js` (`PALETTE`, `SHAPES`, `TOPICS`, `BANNED`, `NAME_PATTERNS`). When a rule changes in `transcend-brand-reference.md`, update `docs/app.js` to match.
+
+### Turn on GitHub Pages
+
+Settings > Pages > Build and deployment: Source "Deploy from a branch", Branch `main`, folder `/docs`. The app is then at https://transcendsecurity.github.io/transcend-brand-management/.
+
+### Add it to Teams
+
+1. Quick, no admin needed: in the channel, select + (Add a tab) > Website, name it "Pocket Brand Manager" and paste the Pages address.
+2. As an app with its own icon: in Teams, Apps > Manage your apps > Upload an app > Upload a custom app, and choose `teams/pocket-brand-manager-teams-app.zip`. Custom app upload must be allowed by a Teams admin. After it is installed, add it to the channel from the channel's + (Add a tab).
+
+### Settings
+
+`MARKETING_EMAIL` at the top of `docs/app.js` sets who "Message Marketing on Teams" opens a chat with.

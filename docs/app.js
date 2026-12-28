@@ -1,0 +1,401 @@
+/* Pocket Brand Manager · Transcend Security
+   Runs entirely in the browser. Uploaded files never leave the device.
+   Rules come from ../transcend-brand-reference.md plus the Brand Manager's rulings. */
+(function () {
+  'use strict';
+
+  // ---------- Settings ----------
+  var MARKETING_EMAIL = 'micaela.harp@transcendsecurity.com'; // who "Message Marketing on Teams" opens a chat with
+  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  // ---------- Brand data ----------
+  var PALETTE = [
+    ['Transcend Blue', '#0500b3'], ['Mega Blue', '#0600dd'], ['Ciel Blue', '#0ab8ed'], ['Chrome', '#e1e1e1'],
+    ['Black', '#000000'], ['Cloud', '#f6f6f6'], ['White', '#ffffff'], ['American Jean', '#000053'], ['Amiri Blue', '#030114'],
+    ['G-Shock', '#e35a15'], ['Blaze', '#ff5f15'], ['Mega Blue 400', '#040085'], ['Mega Blue 20', '#3833e4'],
+    ['Mega Blue 40', '#6a66eb'], ['Mega Blue airy', '#e6e6fc'], ['Ciel Blue 400', '#066e8e'], ['Ciel Blue 300', '#0781a6'],
+    ['Ciel Blue 200', '#0893be'], ['Ciel Blue 20', '#3bc6f1'], ['Ciel Blue 40', '#6cd4f4'], ['Ciel Blue 60', '#9de3f8'],
+    ['Ciel Blue airy', '#e7f8fd'], ['Carbon', '#1d1d1d'], ['Shade', '#707070'], ['Dingy', '#b3b3b3'], ['Dust Bunny', '#f1f1f1'],
+    ['Lite Shadow', '#d0d5de'], ['Shadow', '#59595f'], ['Deep Shade', '#3d3d3d'], ['Storm Gray', '#333a3f'], ['Stormy Gray', '#32343d']
+  ].map(function (p) { return { name: p[0], hex: p[1], rgb: hexRgb(p[1]) }; });
+  var GSHOCK = hexRgb('#e35a15'), BLAZE = hexRgb('#ff5f15');
+
+  var SHAPES = [
+    { id: 'feed', label: 'Feed post', sub: '4:5', w: 1080, h: 1350, platform: 'IG', social: true, art: [22, 28] },
+    { id: 'square', label: 'Square post', sub: '1:1', w: 1080, h: 1080, platform: 'IG', social: true, art: [26, 26] },
+    { id: 'story', label: 'Story or Reel', sub: '9:16', w: 1080, h: 1920, platform: 'IG', social: true, art: [16, 30] },
+    { id: 'onepager', label: 'One-pager', sub: '8.5 × 11', w: 2550, h: 3300, platform: 'Print', social: false, art: [22, 30] },
+    { id: 'print', label: 'Print', sub: 'Any size', platform: 'Print', social: false, art: [30, 22] },
+    { id: 'web', label: 'Web or email', sub: 'Any size', platform: 'Web', social: false, art: [34, 18] }
+  ];
+  var TOPICS = [
+    { id: 'service', label: 'A service', slug: 'service', note: '<b>A service picked:</b> Transcend Blue ' + sw('#0500b3') + '#0500b3 leads, and the full logo is used, not the logomark alone.' },
+    { id: 'firewatch', label: 'Fire Watch', slug: 'fire-watch', note: '<b>Fire Watch picked:</b> the check expects G-Shock orange ' + sw('#e35a15') + '#e35a15 to lead, with Black ' + sw('#000000') + '#000000 text on it.' },
+    { id: 'careers', label: 'Careers or Phoenix office', slug: 'careers', note: '<b>Careers or Phoenix office picked:</b> Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. Never use it as text on light grounds.' },
+    { id: 'internal', label: 'Internal Document/SOP', slug: 'document', internal: true, note: '<b>Internal Document/SOP picked:</b> the horizontal logo goes top left, and the file name follows the internal pattern, like tss-2026-27_SxM_sop_incoming-leads_wip.pdf.' },
+    { id: 'event', label: 'Event or partnership', slug: 'event', note: '<b>Event or partnership picked:</b> partner names and badges need the Brand Manager\'s OK before this goes out.' },
+    { id: 'notservice', label: 'Not a service', slug: 'post', note: '<b>Not a service picked:</b> the logomark alone is fine here.' },
+    { id: 'other', label: 'Something else', slug: 'campaign', wide: true, note: '<b>Something else picked:</b> Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Ask Marketing if unsure.' }
+  ];
+  var BANNED = [
+    [/\bcheap(er|est)?\b/i, '"cheap"', 'Say what it costs or what it saves instead.'],
+    [/\bbudget\b/i, '"budget"', 'Talk about value or a plan tailored to them.'],
+    [/\bguarantee(d|s)?\b/i, '"guaranteed"', 'Describe what Transcend does, not a promise.'],
+    [/100\s?% (safe|secure)/i, '"100% safe"', 'No absolute claims.'],
+    [/\bunbreakable\b/i, '"unbreakable"', 'No absolute claims.'],
+    [/growing threat/i, '"growing threat"', 'Lead with the problem already solved, not fear.'],
+    [/\b24\/7\b/, '"24/7"', 'Use "around the clock" instead.'],
+    [/—/, 'an em dash (—)', 'Use a comma, a period or parentheses.']
+  ];
+
+  // ---------- State ----------
+  var S = { file: null, url: '', imgW: 0, imgH: 0, canvas: null, shape: 'feed', topic: null, caption: '', results: null, tab: 'fix', view: 'fixes', self: {}, error: '' };
+  var app = document.getElementById('app');
+  var input = document.getElementById('file');
+
+  // ---------- Helpers ----------
+  function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function rgbHex(c) { return '#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); }
+  function dist(a, b) { var r = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return Math.sqrt((2 + r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - r) / 256) * db * db) / 3; }
+  function nearest(c) { var best = null, bd = 1e9; PALETTE.forEach(function (p) { var d = dist(c, p.rgb); if (d < bd) { bd = d; best = p; } }); return { p: best, d: bd }; }
+  function sw(hex) { return '<span class="sw" style="background:' + hex + '"></span>'; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shape() { return SHAPES.filter(function (s) { return s.id === S.shape; })[0]; }
+  function topic() { return TOPICS.filter(function (t) { return t.id === S.topic; })[0]; }
+  function today() { var d = new Date(); return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { toast('Copied'); }, fallback); } else fallback();
+    function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Copy did not work. Select the text and copy it.'); } ta.remove(); }
+  }
+
+  var ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12L13 6M19 12L13 18M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block;margin:5px auto 0"><path d="M5 13L9 17L20 6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  var CHECK_SM = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M5 13L9 17L20 6" stroke="#066e8e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+  function topbarWhite() { return '<header class="whitebar"><div class="topbar"><img src="assets/logo-horizontal-black.png" alt="Transcend Security"><span class="badge">Pocket Brand Manager</span></div></header>'; }
+  function progress(step) {
+    var labels = ['1 · Drop', '2 · Where it runs', step === 3 && S.results && !fixes().length ? '3 · Done' : '3 · Fix'];
+    return '<div class="progress"><ol aria-label="Progress">' + labels.map(function (l, i) {
+      var n = i + 1, cls = n === 1 ? 'done' : n < step ? 'past' : n === step ? 'now' : '';
+      return '<li class="' + cls + '"' + (n === step ? ' aria-current="step"' : '') + '><i></i><span>' + (n === 1 ? CHECK_SM : '') + l + '</span></li>';
+    }).join('') + '</ol></div>';
+  }
+  function guideLink(anchor, label) { return '<a href="#guide-' + anchor + '">Read in the guidelines: ' + label + ARROW + '</a>'; }
+
+  // ---------- Screens ----------
+  function home() {
+    return '<header class="hero"><div class="topbar"><img src="assets/logo-horizontal-white.png" alt="Transcend Security"><span class="badge">Pocket Brand Manager</span></div>' +
+      '<div><h1>Making something with the Transcend brand?</h1><p>Drop a design below to check it against the five basics.</p></div></header>' +
+      '<main>' +
+      '<button class="drop" id="drop" type="button" aria-describedby="drop-hint"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>' +
+      '<span><b>Drop a design to check it</b><span id="drop-hint">or tap to choose a file. PNG, JPG, WebP or PDF.</span></span></button>' +
+      (S.error ? '<p class="err" role="alert">' + esc(S.error) + '</p>' : '') +
+      '<h2 class="big">The basics</h2>' +
+      basic('logo', '<span style="width:24px;height:30px;position:relative;display:block"><i style="position:absolute;left:0;top:0;width:18px;height:5px;background:#0500b3"></i><i style="position:absolute;left:0;bottom:0;width:18px;height:5px;background:#0500b3"></i></span>', 'Logo', 'Top left or bottom left on social. Never stretched or recolored.') +
+      basic('color', '<span style="display:grid;grid-template-columns:1fr 1fr;width:56px;height:56px"><i style="background:#0500b3"></i><i style="background:#0ab8ed"></i><i style="background:#e35a15"></i><i style="background:#000053"></i></span>', 'Colors', 'Transcend Blue leads. Orange is for Fire Watch only, with Black text.') +
+      basic('fonts', '<span style="font-weight:600;font-size:22px">Aa</span>', 'Fonts', 'Inter for words, Mozilla Text for numbers and phone numbers.') +
+      basic('wording', '<span style="font-family:\'Mozilla Text\',sans-serif;font-size:22px;color:#0500b3">“ ”</span>', 'Wording', 'Friendly and confident. No scare tactics, no "guaranteed."') +
+      basic('size', '<span style="width:24px;height:30px;border:2px solid #0500b3;border-radius:2px;display:block"></span>', 'Size and file name', 'The right shape for where it runs, named the Transcend way.') +
+      '<a class="textlink" href="#guide">Read the full Brand Guidelines</a>' +
+      '</main>';
+  }
+  function basic(anchor, art, title, text) { return '<a class="basic" href="#guide-' + anchor + '"><span class="art" aria-hidden="true">' + art + '</span><span><b>' + title + '</b><span>' + text + '</span></span></a>'; }
+
+  function where() {
+    var t = topic();
+    return topbarWhite() + progress(2) +
+      '<main><a class="back" href="#home">' + ARROW + 'Back</a>' +
+      '<div><h1 class="title">Where will it run?</h1><p class="sub">Pick the shape that matches. Feed posts go to Instagram, Facebook or LinkedIn.</p></div>' +
+      '<div class="tiles" role="group" aria-label="Where it runs">' + SHAPES.map(function (s) {
+        return '<button class="tile" type="button" data-shape="' + s.id + '" aria-pressed="' + (S.shape === s.id) + '"><span class="shape" style="width:' + s.art[0] + 'px;height:' + s.art[1] + 'px"></span><b>' + s.label + '</b><small>' + s.sub + '</small></button>';
+      }).join('') + '</div>' +
+      '<h2>What\'s it about?</h2>' +
+      '<div class="chips" role="group" aria-label="What it is about">' + TOPICS.map(function (o) {
+        return '<button class="chip' + (o.wide ? ' wide' : '') + '" type="button" data-topic="' + o.id + '" aria-pressed="' + (S.topic === o.id) + '">' + o.label + '</button>';
+      }).join('') + '</div>' +
+      (t ? '<p class="note">' + t.note + '</p>' : '') +
+      '<div><label class="lab" for="cap">Check the caption too</label><p class="sub" id="cap-hint" style="margin:0 0 8px">Optional. Paste the post copy to check it against the Transcend voice and word list.</p>' +
+      '<textarea id="cap" aria-describedby="cap-hint" placeholder="Paste the caption or post copy">' + esc(S.caption) + '</textarea></div>' +
+      '</main><div class="footer"><button class="btn" type="button" id="run"' + (S.topic ? '' : ' disabled aria-disabled="true"') + '>Check my design</button>' +
+      (S.topic ? '' : '<p class="caption" style="margin:0">Pick what it\'s about to run the check.</p>') + '</div>';
+  }
+
+  function fixes() { return S.results ? S.results.filter(function (r) { return r.status === 'fix' || (r.status === 'self' && S.self[r.id] !== 'yes'); }) : []; }
+  function passes() { return S.results ? S.results.filter(function (r) { return r.status === 'pass' || (r.status === 'self' && S.self[r.id] === 'yes'); }) : []; }
+  function meta() { var t = topic(), s = shape(); return (t ? t.label : '') + ' · ' + s.label; }
+
+  function fixScreen() {
+    var fx = fixes(), ps = passes();
+    if (!fx.length) { location.hash = '#done'; return ''; }
+    var list = S.tab === 'fix' ? fx.map(fixCard).join('') : passList(ps);
+    return topbarWhite() + progress(3) +
+      '<main><div><h1 class="title">' + fx.length + ' change' + (fx.length === 1 ? '' : 's') + ' to make</h1><p class="sub">' + esc(meta()) + '. Fix these, then check again.</p></div>' +
+      '<div class="tabs" role="tablist" aria-label="Results"><button class="tab" role="tab" data-tab="fix" aria-selected="' + (S.tab === 'fix') + '">To fix <span class="count fix">' + fx.length + '</span></button>' +
+      '<button class="tab" role="tab" data-tab="pass" aria-selected="' + (S.tab === 'pass') + '">Passing <span class="count pass">' + ps.length + '</span></button></div>' +
+      list + '</main>' +
+      '<div class="footer"><div class="row"><a class="btn ghost" href="#look">See on design</a><button class="btn" type="button" data-act="again">Check again</button></div>' + teamsLink() + '</div>';
+  }
+  function fixCard(r, i) {
+    var extra = '';
+    if (r.status === 'self') extra = '<div class="actions" role="group" aria-label="Your answer"><button class="small" type="button" data-self="' + r.id + '" data-v="yes">Yes, it does</button><button class="small' + (S.self[r.id] === 'no' ? ' on' : '') + '" type="button" data-self="' + r.id + '" data-v="no">No, fixing it</button></div>';
+    if (r.copy) extra += '<div class="actions"><button class="small" type="button" data-copy="' + esc(r.copy) + '">Copy new name</button></div>';
+    return '<div class="card"><span class="num">' + (i + 1) + '</span><div class="body"><b>' + r.title + '</b><p>' + r.detail + '</p>' + extra +
+      '<p class="rule"><b>The rule:</b> ' + r.rule + '<br>' + guideLink(r.anchor, r.anchorLabel) + '</p></div></div>';
+  }
+  function passList(ps) {
+    if (!ps.length) return '<p class="note">Nothing passes yet.</p>';
+    return '<ul class="passlist">' + ps.map(function (r) { return '<li><span class="ok" aria-hidden="true">' + CHECK + '</span><div><b>' + r.basic + '</b><span class="good">Good</span><p>' + r.passText + '</p></div></li>'; }).join('') + '</ul>';
+  }
+
+  function look() {
+    var fx = fixes(), marks = '';
+    if (!S.results) { location.hash = '#home'; return ''; }
+    if (S.view === 'fixes') fx.forEach(function (r, i) {
+      if (!r.box) return;
+      marks += '<div class="mark" style="left:' + (r.box[0] * 100) + '%;top:' + (r.box[1] * 100) + '%;width:' + (r.box[2] * 100) + '%;height:' + (r.box[3] * 100) + '%"><span>' + (i + 1) + ' ' + esc(r.short) + '</span></div>';
+    });
+    return topbarWhite() +
+      '<main><a class="back" href="#fixes">' + ARROW + 'Back to fixes</a>' +
+      '<div><p class="sub" style="margin:0">' + esc(meta()) + '</p><h1 class="title">How it should look</h1></div>' +
+      '<div class="switch" role="group" aria-label="View"><button type="button" data-view="now" aria-pressed="' + (S.view === 'now') + '">Now</button><button type="button" data-view="fixes" aria-pressed="' + (S.view === 'fixes') + '">Fixes marked</button></div>' +
+      '<div class="preview"><img src="' + S.url + '" alt="' + (S.view === 'fixes' ? 'Your design with the fixes marked' : 'Your design as uploaded') + '">' + marks + '</div>' +
+      '<p class="caption">Pink marks where to change it. Fixes without a mark are not shown on the design.</p>' +
+      (fx.length ? '<ol class="fixlist">' + fx.map(function (r, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + r.basic + '</b>' + r.lookText + (r.box ? '' : '<br><span class="muted">Not shown on the design.</span>') + '</div></li>'; }).join('') + '</ol>' : '<p class="note">Nothing to fix.</p>') +
+      '</main><div class="footer"><button class="btn" type="button" data-act="again">Check again</button>' + teamsLink() + '</div>';
+  }
+
+  function done() {
+    if (!S.results) { location.hash = '#home'; return ''; }
+    if (fixes().length) { location.hash = '#fixes'; return ''; }
+    var ps = passes();
+    return topbarWhite() + progress(3) +
+      '<main><div><h1 class="title">Cute! Ready to go.</h1><p class="sub">' + esc(meta()) + '. Every brand basic passes, so nothing needs to change.</p></div>' +
+      '<h2 style="margin:4px 0 0">All ' + ps.length + ' basics pass</h2>' + passList(ps) +
+      '<p class="note"><b>Before you post:</b> partner names and badges still need the Brand Manager\'s OK, and anything made with Generative AI needs written approval.</p>' +
+      '</main><div class="footer"><button class="btn" type="button" data-act="reset">Check another design</button>' + teamsLink('Send report to Marketing on Teams') + '</div>';
+  }
+
+  function guide() {
+    var sec = function (id, title, items) { return '<section id="guide-' + id + '"><h2>' + title + '</h2><ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></section>'; };
+    return topbarWhite() + '<main class="guide"><a class="back" href="' + (S.results ? '#fixes' : '#home') + '">' + ARROW + 'Back</a><h1 class="title">The five basics</h1>' +
+      sec('logo', 'Logo', ['Use the logo files exactly as supplied. Never re-create, recolor, rotate, stretch or add effects.', 'Social posts: the logo goes top left or bottom left only.', 'Other pieces: the horizontal (long) logo goes top left. The stacked logo goes bottom left, bottom right, bottom center or top center.', 'Keep clear space of at least the logotype\'s height on every side.', 'Black logotype on Cloud and light grounds. White logotype on Transcend Blue, American Jean or photos.', 'The logomark (the T sphere) alone is for posts that don\'t promote a service.']) +
+      sec('color', 'Colors', ['Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Use Cloud ' + sw('#f6f6f6') + '#f6f6f6 in place of pure white.', 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is for Fire Watch Operations only. Text on it is Black ' + sw('#000000') + '#000000.', 'Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. On light grounds, Ciel text uses Ciel Blue 400 ' + sw('#066e8e') + '#066e8e.', 'Blaze ' + sw('#ff5f15') + '#ff5f15 is digital only and never paired with G-Shock.', 'Text on light grounds is never lighter than Shade ' + sw('#707070') + '#707070.', 'At most one word or number per headline in Ciel Blue.']) +
+      sec('fonts', 'Fonts', ['Only Microgramma Extd, Inter and Mozilla Text.', 'Inter for headlines (Bold), subheads (SemiBold) and body (Regular), in sentence case.', 'Mozilla Text for phone numbers, emails and runs of numbers.', 'Never stretch, condense or heavily track type.']) +
+      sec('wording', 'Wording', ['Show problems as already solved by Transcend. Friendly, knowledgeable, never fear-led or hyped.', 'Avoid: cheap, budget, guaranteed, 100% safe, unbreakable, "growing threat," 24/7 (say "around the clock") and em dashes.', 'Use the Oxford comma in lists of three or more.', 'CTAs are a plain instruction plus the exact destination, like "Request a Quote."', 'Partner names and badges need the Brand Manager\'s OK first.']) +
+      sec('size', 'Size and file name', ['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxM_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf</span>.', 'Lowercase, except department codes (SxM, TxM, AxM, OxM, TMxM, BxM) and platforms (IG, FB, LI, TT, YT).']) +
+      '<p class="sub">Questions go to Marketing.</p></main>';
+  }
+
+  function teamsLink(label) {
+    return '<a class="linkbtn" target="_blank" rel="noopener" href="' + teamsUrl() + '">' + (label || 'Message Marketing on Teams') + '</a>';
+  }
+  function report() {
+    var fx = fixes(), ps = passes();
+    var lines = ['Pocket Brand Manager check', 'File: ' + (S.file ? S.file.name : ''), 'Piece: ' + meta()];
+    if (fx.length) { lines.push('To fix (' + fx.length + '):'); fx.forEach(function (r, i) { lines.push((i + 1) + '. ' + r.basic + ': ' + r.plain); }); }
+    else lines.push('Everything passes.');
+    if (ps.length) lines.push('Passing: ' + ps.map(function (r) { return r.basic; }).join(', '));
+    return lines.join('\n');
+  }
+  function teamsUrl() { return 'https://teams.microsoft.com/l/chat/0/0?users=' + encodeURIComponent(MARKETING_EMAIL) + '&message=' + encodeURIComponent(report()); }
+
+  // ---------- Loading files ----------
+  function loadFile(f) {
+    S.error = '';
+    if (!f) return;
+    var ok = /^image\/(png|jpeg|webp)$/.test(f.type) || f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+    if (!ok) { S.error = 'That file type can\'t be checked. Use PNG, JPG, WebP or PDF.'; render(); return; }
+    S.file = f; S.results = null; S.self = {};
+    if (S.url) URL.revokeObjectURL(S.url);
+    var done = function (canvas, w, h) { S.canvas = canvas; S.imgW = w; S.imgH = h; S.url = canvas.toDataURL('image/png'); guessShape(); location.hash = '#where'; render(); };
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { pdfToCanvas(f).then(function (r) { done(r.canvas, r.w, r.h); }, function () { S.error = 'That PDF could not be opened. Try exporting it as a PNG.'; render(); }); return; }
+    var img = new Image();
+    img.onload = function () {
+      var max = 1400, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      done(c, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(img.src);
+    };
+    img.onerror = function () { S.error = 'That image could not be opened.'; render(); };
+    img.src = URL.createObjectURL(f);
+  }
+  function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function pdfToCanvas(f) {
+    return (window.pdfjsLib ? Promise.resolve() : loadScript(PDFJS)).then(function () {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      return f.arrayBuffer();
+    }).then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; })
+      .then(function (pdf) { return pdf.getPage(1); })
+      .then(function (page) {
+        var v1 = page.getViewport({ scale: 1 }); // points: 72 per inch
+        var sc = Math.min(3, 1400 / Math.max(v1.width, v1.height)), v = page.getViewport({ scale: sc });
+        var c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+        return page.render({ canvasContext: c.getContext('2d'), viewport: v }).promise.then(function () {
+          return { canvas: c, w: Math.round(v1.width / 72 * 300), h: Math.round(v1.height / 72 * 300) }; // report at 300 dpi
+        });
+      });
+  }
+  function guessShape() {
+    var r = S.imgW / S.imgH, best = null, bd = 1;
+    SHAPES.forEach(function (s) { if (!s.w) return; var d = Math.abs(s.w / s.h - r); if (d < bd) { bd = d; best = s; } });
+    if (best && bd < 0.02) S.shape = best.id;
+    else if (/\.pdf$/i.test(S.file.name)) S.shape = 'print';
+    else S.shape = r > 1.2 ? 'web' : 'feed';
+  }
+
+  // ---------- The checks ----------
+  function runChecks() {
+    var s = shape(), t = topic(), R = [];
+    R.push(checkSize(s));
+    R.push(checkName(s, t));
+    R = R.concat(checkColors(t));
+    R.push(checkCaption());
+    R.push(selfLogo(s, t));
+    R.push(selfFonts());
+    // keep one pass row per basic; fixes first
+    S.results = R.filter(Boolean);
+    S.tab = 'fix'; S.view = 'fixes';
+  }
+
+  function checkSize(s) {
+    var base = { id: 'size', basic: 'Size and file name', anchor: 'size', anchorLabel: 'Size and file name' };
+    var got = S.imgW + ' × ' + S.imgH + 'px';
+    if (!s.w) return Object.assign(base, { status: 'pass', passText: got + ' · any size works for ' + s.label.toLowerCase() });
+    var want = s.w / s.h, have = S.imgW / S.imgH;
+    if (Math.abs(want - have) / want > 0.015) return Object.assign(base, { status: 'fix', title: 'Change the size to ' + s.w + ' × ' + s.h, short: 'Size', detail: 'It\'s ' + got + ' now, which is the wrong shape for a ' + s.label.toLowerCase() + ' (' + s.sub + ').', plain: 'It is ' + got + '; ' + s.label.toLowerCase() + ' needs ' + s.w + ' x ' + s.h + '.', lookText: got + ' ' + ARROW + ' ' + s.w + ' × ' + s.h + 'px', rule: s.label + 's are ' + s.w + ' × ' + s.h + ' (' + s.sub + ') so nothing gets cropped.' });
+    if (S.imgW < s.w * 0.98) return Object.assign(base, { status: 'fix', title: 'Export it larger', short: 'Size', detail: 'It\'s ' + got + ', the right shape but too small. Export at ' + s.w + ' × ' + s.h + 'px so it stays sharp.', plain: 'Right shape but ' + got + '; export at ' + s.w + ' x ' + s.h + '.', lookText: got + ' ' + ARROW + ' ' + s.w + ' × ' + s.h + 'px', rule: 'Export at full size so text and the logo stay sharp.' });
+    return Object.assign(base, { status: 'pass', passText: got + ' · right for a ' + s.label.toLowerCase() });
+  }
+
+  var SEG = '[a-z0-9]+(?:-[a-z0-9]+)*', PLAT = '(?:IG|FB|LI|TT|YT|LinkTree|Web|Email|Print)', DATE = '(\\d{4})(\\d{2})(\\d{2})', EXT = '\\.[a-z0-9]+$';
+  var NAME_PATTERNS = [
+    new RegExp('^tss-(\\d{4})-(\\d{2})_(?:S|T|A|O|TM|B)xM_' + SEG + '_' + SEG + '_(?:wip|v\\d+)' + EXT),
+    new RegExp('^' + DATE + '-tss-' + PLAT + '_' + SEG + '_v\\d+' + EXT),
+    new RegExp('^' + DATE + '-tss-' + PLAT + '_' + SEG + '_' + SEG + '_v\\d+' + EXT),
+    new RegExp('^' + DATE + '_' + PLAT + '-\\d+x\\d+_' + SEG + '_v\\d+' + EXT),
+    new RegExp('^(?:tss|Transcend-Security)_' + SEG + '_' + SEG + EXT),
+    new RegExp('^(?:tss|Transcend-Security)_' + SEG + '_' + SEG + '_' + DATE + EXT)
+  ];
+  function realDate(y, m, d) { var dt = new Date(+y, +m - 1, +d); return dt.getFullYear() === +y && dt.getMonth() === +m - 1 && dt.getDate() === +d; }
+  function nameOk(n) {
+    for (var i = 0; i < NAME_PATTERNS.length; i++) {
+      var m = n.match(NAME_PATTERNS[i]); if (!m) continue;
+      if (i === 0) return (+m[1] + 1) % 100 === +m[2];
+      if (m[1] && m[2] && m[3]) return realDate(m[1], m[2], m[3]);
+      if (i === 5) { var dm = n.match(/(\d{4})(\d{2})(\d{2})\.[a-z0-9]+$/); return dm ? realDate(dm[1], dm[2], dm[3]) : false; }
+      return true;
+    }
+    return false;
+  }
+  function suggestName(s, t) {
+    var ext = (S.file.name.match(/\.([a-z0-9]+)$/i) || [, 'png'])[1].toLowerCase(); if (ext === 'jpeg') ext = 'jpg';
+    if (t && t.internal) { var y = new Date().getFullYear(); return 'tss-' + y + '-' + ('' + (y + 1)).slice(-2) + '_SxM_sop_' + slugFrom(S.file.name, 'document-topic') + '_wip.' + ext; }
+    return today() + '-tss-' + s.platform + '_' + (t ? t.slug : 'campaign') + '_v1.' + ext;
+  }
+  function slugFrom(n, fb) { var s = n.replace(/\.[^.]+$/, '').toLowerCase().replace(/\b(final|copy|new|draft|v\d+)\b/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return s || fb; }
+  function checkName(s, t) {
+    var n = S.file.name, base = { id: 'name', basic: 'Size and file name', anchor: 'size', anchorLabel: 'File naming' };
+    if (nameOk(n)) return Object.assign(base, { status: 'pass', passText: '<span class="mono">' + esc(n) + '</span>' });
+    var sug = suggestName(s, t);
+    return Object.assign(base, { status: 'fix', title: 'Rename the file', short: 'File name', copy: sug, detail: 'It\'s <span class="mono">' + esc(n) + '</span> now. Save it as <span class="mono">' + esc(sug) + '</span>' + (t && t.internal ? ', with your department code in place of SxM.' : '.'), plain: 'Rename "' + n + '" to "' + sug + '".', lookText: '<span class="mono">' + esc(n) + '</span> ' + ARROW + ' <span class="mono">' + esc(sug) + '</span>', rule: (t && t.internal ? 'tss, school year, department, type, topic, stage' : 'date, tss, where it runs, topic, version') + ', so anyone can find the latest copy.' });
+  }
+
+  function checkColors(t) {
+    var c = S.canvas, sc = Math.min(1, 240 / Math.max(c.width, c.height));
+    var w = Math.max(1, Math.round(c.width * sc)), h = Math.max(1, Math.round(c.height * sc));
+    var k = document.createElement('canvas'); k.width = w; k.height = h; var x = k.getContext('2d', { willReadFrequently: true });
+    x.drawImage(c, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data;
+    var GX = 12, GY = 15, cells = [], total = 0, offBuckets = {}, gs = 0, bl = 0, off = 0, distinct = {};
+    for (var i = 0; i < GX * GY; i++) cells.push({ n: 0, gs: 0, light: 0, off: {} });
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+      var j = (yy * w + xx) * 4; if (d[j + 3] < 128) continue;
+      var px = [d[j], d[j + 1], d[j + 2]], cell = cells[Math.min(GY - 1, Math.floor(yy / h * GY)) * GX + Math.min(GX - 1, Math.floor(xx / w * GX))];
+      total++; cell.n++;
+      distinct[(px[0] >> 4) + ',' + (px[1] >> 4) + ',' + (px[2] >> 4)] = 1;
+      if (dist(px, GSHOCK) < 28) { gs++; cell.gs++; }
+      else if (dist(px, BLAZE) < 18) bl++;
+      var lum = 0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2], sat = Math.max.apply(null, px) - Math.min.apply(null, px);
+      if (lum > 205 && sat < 40) cell.light++;
+      var nb = nearest(px);
+      if (nb.d > 22) { off++; var key = (px[0] >> 5) + ',' + (px[1] >> 5) + ',' + (px[2] >> 5); var b = offBuckets[key] || (offBuckets[key] = { n: 0, r: 0, g: 0, b: 0, cells: {} }); b.n++; b.r += px[0]; b.g += px[1]; b.b += px[2]; b.cells[cells.indexOf(cell)] = (b.cells[cells.indexOf(cell)] || 0) + 1; }
+    }
+    var R = [], base = { basic: 'Colors', anchor: 'color', anchorLabel: 'Color' }, photo = Object.keys(distinct).length > 600 && off / total > 0.3;
+    function boxOf(idxs) { if (!idxs.length) return null; var x0 = 1, y0 = 1, x1 = 0, y1 = 0; idxs.forEach(function (i) { var cx = i % GX, cy = Math.floor(i / GX); x0 = Math.min(x0, cx / GX); y0 = Math.min(y0, cy / GY); x1 = Math.max(x1, (cx + 1) / GX); y1 = Math.max(y1, (cy + 1) / GY); }); return [x0, y0, x1 - x0, y1 - y0]; }
+    var gsShare = gs / total, fw = t && t.id === 'firewatch';
+    if (fw && gsShare < 0.03) R.push(Object.assign({}, base, { id: 'gs-missing', status: 'fix', title: 'Lead with G-Shock orange', short: 'Add orange', detail: 'Fire Watch pieces lead with G-Shock orange ' + sw('#e35a15') + '#e35a15. There\'s little or none on this design.', plain: 'Fire Watch pieces lead with G-Shock orange #e35a15.', lookText: 'Add G-Shock ' + sw('#e35a15') + '#e35a15 as the lead color', rule: 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is the Fire Watch Operations color, with Black ' + sw('#000000') + '#000000 text on it.' }));
+    if (!fw && gsShare > 0.01) R.push(Object.assign({}, base, { id: 'gs-wrong', status: 'fix', title: 'Swap the orange for Transcend Blue', short: 'Not orange', box: boxOf(cells.map(function (c, i) { return c.n && c.gs / c.n > 0.3 ? i : -1; }).filter(function (i) { return i >= 0; })), detail: 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is on this design, but it isn\'t a Fire Watch piece. Use Transcend Blue ' + sw('#0500b3') + '#0500b3.', plain: 'G-Shock orange is for Fire Watch only; use Transcend Blue #0500b3.', lookText: 'G-Shock ' + sw('#e35a15') + '#e35a15 ' + ARROW + ' Transcend Blue ' + sw('#0500b3') + '#0500b3', rule: 'G-Shock orange is only for Fire Watch Operations.' }));
+    var lightOnOrange = cells.map(function (c, i) { return c.n && c.gs / c.n > 0.3 && c.light / c.n > 0.04 ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (gsShare > 0.01 && lightOnOrange.length) R.push(Object.assign({}, base, { id: 'gs-text', status: 'fix', title: 'Make the text on orange Black', short: 'Text to Black', box: boxOf(lightOnOrange), detail: 'There\'s white or light text on G-Shock orange ' + sw('#e35a15') + '#e35a15. Change the text color to Black ' + sw('#000000') + '#000000.', plain: 'Light text on G-Shock orange; change it to Black #000000.', lookText: 'White ' + sw('#ffffff') + '#ffffff ' + ARROW + ' Black ' + sw('#000000') + '#000000 on G-Shock ' + sw('#e35a15') + '#e35a15', rule: 'Text on a G-Shock fill is always Black, never white or Cloud.' }));
+    if (gsShare > 0.01 && bl / total > 0.01) R.push(Object.assign({}, base, { id: 'blaze', status: 'fix', title: 'Pick one orange', short: 'One orange', detail: 'Blaze ' + sw('#ff5f15') + '#ff5f15 and G-Shock ' + sw('#e35a15') + '#e35a15 are both on this design. Use G-Shock only.', plain: 'Blaze and G-Shock are both used; use G-Shock only.', lookText: 'Blaze ' + sw('#ff5f15') + '#ff5f15 ' + ARROW + ' G-Shock ' + sw('#e35a15') + '#e35a15', rule: 'Blaze is digital only and never paired with G-Shock.' }));
+    if (!photo) {
+      var buckets = Object.keys(offBuckets).map(function (key) { var b = offBuckets[key]; return { n: b.n, rgb: [b.r / b.n, b.g / b.n, b.b / b.n], cells: b.cells }; }).sort(function (a, b) { return b.n - a.n; });
+      var top = buckets.filter(function (b) { return b.n / total > 0.04; }).slice(0, 2);
+      top.forEach(function (b, n) {
+        var hex = rgbHex(b.rgb), nb = nearest(b.rgb).p, idx = Object.keys(b.cells).filter(function (i) { return b.cells[i] / (cells[i].n || 1) > 0.25; }).map(Number);
+        R.push(Object.assign({}, base, { id: 'off-' + n, status: 'fix', title: 'Swap ' + hex + ' for a brand color', short: 'Brand color', box: boxOf(idx), detail: sw(hex) + hex + ' isn\'t in the brand palette. The closest brand color is ' + nb.name + ' ' + sw(nb.hex) + nb.hex + '.', plain: hex + ' is not a brand color; closest is ' + nb.name + ' ' + nb.hex + '.', lookText: sw(hex) + hex + ' ' + ARROW + ' ' + nb.name + ' ' + sw(nb.hex) + nb.hex, rule: 'Fills, type, shapes and overlays use brand palette colors. Photos can keep their own colors.' }));
+      });
+    }
+    if (!R.length) {
+      var lead = Object.keys(offBuckets).length && photo ? 'Brand colors on the graphics; the photo keeps its own colors' : 'Every graphic color is from the brand palette';
+      R.push(Object.assign({}, base, { id: 'colors', status: 'pass', passText: lead + (fw ? ', with G-Shock ' + sw('#e35a15') + '#e35a15 leading' : '') }));
+    }
+    return R;
+  }
+
+  function checkCaption() {
+    var base = { id: 'wording', basic: 'Wording', anchor: 'wording', anchorLabel: 'Wording' };
+    var cap = S.caption.trim();
+    if (!cap) return Object.assign(base, { id: 'wording-self', status: 'self', title: 'Check the words on your design', short: 'Wording', detail: 'Does the wording sound friendly and confident, with no "guaranteed," "cheap," "24/7" or scare tactics?', plain: 'Wording not confirmed yet.', lookText: 'Friendly and confident, no banned words', rule: 'Show problems as already solved by Transcend. Never fear-led or hyped.', passText: 'Confirmed: friendly and confident' });
+    var hits = BANNED.filter(function (b) { return b[0].test(cap); });
+    var ox = /\b[\w'’]+, [\w'’ ]+ (and|or) [\w'’]+/.test(cap) && !/, [\w'’ ]+, (and|or) /.test(cap);
+    if (!hits.length && !ox) return Object.assign(base, { status: 'pass', passText: 'Caption uses the Transcend voice and word list' });
+    var items = hits.map(function (h) { return h[1] + ': ' + h[2]; }); if (ox) items.push('A list of three or more needs the Oxford comma (a comma before the last "and" or "or").');
+    return Object.assign(base, { status: 'fix', title: 'Reword the caption', short: 'Caption', detail: items.join('<br>'), plain: items.join(' '), lookText: hits.map(function (h) { return h[1]; }).concat(ox ? ['Oxford comma'] : []).join(', ') + ' in the caption', rule: 'Avoid cheap, budget, guaranteed, 100% safe, unbreakable, "growing threat," 24/7 and em dashes. Use the Oxford comma.' });
+  }
+
+  function selfLogo(s, t) {
+    var where = s.social ? 'top left or bottom left' : (t && t.internal ? 'top left (horizontal logo)' : 'top left for the horizontal logo, or bottom or top center for the stacked logo');
+    return { id: 'logo-self', basic: 'Logo', status: 'self', anchor: 'logo', anchorLabel: 'Logo', title: 'Check the logo yourself', short: 'Logo', detail: 'Is the logo ' + where + ', with room around it, and not stretched or recolored?', plain: 'Logo placement not confirmed yet (' + where + ').', lookText: 'Logo ' + where + ', with clear space', rule: (s.social ? 'On social posts the logo goes top left or bottom left only. ' : '') + 'Clear space is at least the logotype\'s height on every side.', passText: 'Confirmed: ' + where + ', with room around it' };
+  }
+  function selfFonts() {
+    return { id: 'fonts-self', basic: 'Fonts', status: 'self', anchor: 'fonts', anchorLabel: 'Fonts', title: 'Check the fonts yourself', short: 'Fonts', detail: 'Are the words in Inter, with phone numbers and other numbers in Mozilla Text?', plain: 'Fonts not confirmed yet.', lookText: 'Inter for words, Mozilla Text for numbers', rule: 'Only Microgramma Extd, Inter and Mozilla Text. Never stretched or condensed.', passText: 'Confirmed: Inter and Mozilla Text only' };
+  }
+
+  // ---------- Render and events ----------
+  function render() {
+    var h = (location.hash || '#home').slice(1), html;
+    if (h.indexOf('guide') === 0) html = guide();
+    else if (h === 'where' && S.canvas) html = where();
+    else if (h === 'fixes' && S.results) html = fixScreen();
+    else if (h === 'look' && S.results) html = look();
+    else if (h === 'done' && S.results) html = done();
+    else { if (h !== 'home' && h !== '') { history.replaceState(null, '', '#home'); } html = home(); }
+    if (html === '') return; // a redirect will re-render
+    app.innerHTML = html;
+    if (h.indexOf('guide-') === 0) { var el = document.getElementById(h); if (el) el.scrollIntoView(); } else window.scrollTo(0, 0);
+    var focus = app.querySelector('h1'); if (focus) { focus.setAttribute('tabindex', '-1'); }
+  }
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('button, a'); if (!el) return;
+    if (el.id === 'drop') { input.click(); return; }
+    if (el.dataset.shape) { S.shape = el.dataset.shape; rerenderKeep(); return; }
+    if (el.dataset.topic) { S.topic = el.dataset.topic; rerenderKeep(); return; }
+    if (el.id === 'run') { if (!S.topic) return; S.caption = (document.getElementById('cap') || {}).value || ''; runChecks(); location.hash = fixes().length ? '#fixes' : '#done'; render(); return; }
+    if (el.dataset.tab) { S.tab = el.dataset.tab; render(); return; }
+    if (el.dataset.view) { S.view = el.dataset.view; render(); return; }
+    if (el.dataset.self) { S.self[el.dataset.self] = el.dataset.v; if (!fixes().length) location.hash = '#done'; render(); return; }
+    if (el.dataset.copy) { copy(el.dataset.copy); return; }
+    if (el.dataset.act === 'again') { S.results = null; S.self = {}; location.hash = '#home'; render(); input.value = ''; return; }
+    if (el.dataset.act === 'reset') { S.results = null; S.file = null; S.canvas = null; S.topic = null; S.caption = ''; S.self = {}; location.hash = '#home'; render(); input.value = ''; return; }
+  });
+  function rerenderKeep() { var cap = document.getElementById('cap'); if (cap) S.caption = cap.value; var y = window.scrollY; render(); window.scrollTo(0, y); }
+  input.addEventListener('change', function () { loadFile(input.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); var d = document.getElementById('drop'); if (d) d.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); var d = document.getElementById('drop'); if (d) d.classList.remove('over'); }); });
+  document.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f && (location.hash === '' || location.hash === '#home')) loadFile(f); });
+  window.addEventListener('hashchange', render);
+  render();
+})();
