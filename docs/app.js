@@ -307,18 +307,18 @@
 
   function teamsLink() {
     if (!WORKFLOW_URL) return '<button class="linkbtn" type="button" data-act="copyreport">Copy report for Marketing</button>';
-    return '<button class="linkbtn" type="button" data-act="send">' + (S.sent ? 'Sent to the Marketing Team' : 'Get help from the Marketing Team') + '</button>';
+    return '<button class="linkbtn" type="button" data-act="help"' + (S.sent ? ' disabled' : '') + '>' + (S.sent ? 'Sent to the Marketing Team' : 'Get help from the Marketing Team') + '</button>';
   }
   function card() {
     var fx = fixes(), ps = passes(), body = [
       { type: 'TextBlock', text: 'Pocket Brand Manager check', weight: 'Bolder', size: 'Medium' },
-      { type: 'FactSet', facts: [{ title: 'File', value: S.file ? S.file.name : '' }, { title: 'Piece', value: meta() }, { title: 'Result', value: fx.length ? fx.length + ' to fix' : 'Everything passes' }] }
+      { type: 'FactSet', facts: [{ title: 'From', value: S.from || 'Not given' }, { title: 'File', value: S.file ? S.file.name : '' }, { title: 'Piece', value: meta() }, { title: 'Result', value: fx.length ? fx.length + ' to fix' : 'Everything passes' }] }
     ];
     if (fx.length) body.push({ type: 'TextBlock', wrap: true, text: fx.map(function (r, i) { return (i + 1) + '. **' + r.basic + ':** ' + r.plain; }).join('\n\n') });
     if (ps.length) body.push({ type: 'TextBlock', wrap: true, isSubtle: true, text: 'Passing: ' + ps.map(function (r) { return r.basic; }).join(', ') });
     var img = markedImage();
     if (img) body.splice(2, 0, { type: 'Image', url: img, altText: fx.length ? 'The design with each fix marked' : 'The design', size: 'Stretch' });
-    if (S.note) body.push({ type: 'TextBlock', wrap: true, text: 'Note: ' + S.note });
+    if (S.note) body.splice(2, 0, { type: 'TextBlock', wrap: true, text: '**Message:** ' + S.note });
     return { type: 'message', attachments: [{ contentType: 'application/vnd.microsoft.card.adaptive', contentUrl: null, content: { $schema: 'http://adaptivecards.io/schemas/adaptive-card.json', type: 'AdaptiveCard', version: '1.4', body: body } }] };
   }
   // A small copy of the design with each fix marked in pink, small enough to fit in a Teams card.
@@ -345,6 +345,39 @@
     }
     return '';
   }
+  // The "Get help" sheet: name and an optional message, sent with the report.
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
+  var lastFocus = null;
+  function openHelp() {
+    if (document.getElementById('sheet')) return;
+    lastFocus = document.activeElement;
+    var w = document.createElement('div'); w.id = 'sheet';
+    w.innerHTML = '<div class="sheetbg" data-act="closehelp"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h">' +
+      '<div class="grab" aria-hidden="true"></div><h2 id="sh-h">Get help from the Marketing Team</h2>' +
+      '<div><label class="lab" for="sh-name">Your name</label><input id="sh-name" class="inp" autocomplete="name" required value="' + esc(S.from || store('pbm-name')) + '"></div>' +
+      '<div><label class="lab" for="sh-msg">Message for Marketing</label><p class="sub" id="sh-hint" style="margin:0 0 8px">Optional. Say what you need help with.</p><textarea id="sh-msg" aria-describedby="sh-hint" placeholder="Like: not sure where the logo goes with this photo. Can you look before Friday?">' + esc(S.note || '') + '</textarea></div>' +
+      '<div class="seecard"><b>What Marketing will see</b>' + esc((S.file ? S.file.name : 'Your design') + ' · ' + meta() + ' · ' + (fixes().length ? fixes().length + ' to fix, with your design marked up.' : 'everything passes, with your design attached.')) + '<br><span class="muted">Posted to the Marketing channel in Teams.</span></div>' +
+      '<p class="err" id="sh-err" role="alert" hidden>Add your name so Marketing knows who to reply to.</p>' +
+      '<button class="btn" type="button" data-act="sendhelp">Send</button><button class="linkbtn" type="button" data-act="closehelp">Cancel</button></div>';
+    document.body.appendChild(w); document.body.style.overflow = 'hidden';
+    var f = document.getElementById(document.getElementById('sh-name').value ? 'sh-msg' : 'sh-name'); f.focus();
+    w.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-act]'); if (!el) return;
+      if (el.dataset.act === 'closehelp') closeHelp();
+      if (el.dataset.act === 'sendhelp') {
+        var nm = document.getElementById('sh-name').value.trim();
+        if (!nm) { document.getElementById('sh-err').hidden = false; document.getElementById('sh-name').focus(); return; }
+        S.from = nm; store('pbm-name', nm); S.note = document.getElementById('sh-msg').value.trim();
+        closeHelp(); sendReport();
+      }
+    });
+    document.getElementById('sh-name').addEventListener('input', function () { if (this.value.trim()) document.getElementById('sh-err').hidden = true; });
+    w.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeHelp();
+      if (e.key === 'Tab') { var q = w.querySelectorAll('input,textarea,button'), a = q[0], z = q[q.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+    });
+  }
+  function closeHelp() { var w = document.getElementById('sheet'); if (w) w.remove(); document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function sendReport() {
     if (S.sent) return;
     fetch(WORKFLOW_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(card()) })
@@ -353,7 +386,7 @@
   }
   function report() {
     var fx = fixes(), ps = passes();
-    var lines = ['Pocket Brand Manager check', 'File: ' + (S.file ? S.file.name : ''), 'Piece: ' + meta()];
+    var lines = ['Pocket Brand Manager check', 'From: ' + (S.from || 'Not given')].concat(S.note ? ['Message: ' + S.note] : []).concat(['File: ' + (S.file ? S.file.name : ''), 'Piece: ' + meta()]);
     if (fx.length) { lines.push('To fix (' + fx.length + '):'); fx.forEach(function (r, i) { lines.push((i + 1) + '. ' + r.basic + ': ' + r.plain); }); }
     else lines.push('Everything passes.');
     if (ps.length) lines.push('Passing: ' + ps.map(function (r) { return r.basic; }).join(', '));
@@ -415,7 +448,7 @@
     R.push(selfFonts());
     // keep one pass row per basic; fixes first
     S.results = R.filter(Boolean);
-    S.tab = 'fix'; S.view = 'fixes'; S.sent = false;
+    S.tab = 'fix'; S.view = 'fixes'; S.sent = false; S.note = '';
   }
 
   function checkSize(s) {
@@ -547,7 +580,7 @@
     if (el.dataset.view) { S.view = el.dataset.view; render(); return; }
     if (el.dataset.self) { S.self[el.dataset.self] = el.dataset.v; if (!fixes().length) location.hash = '#done'; render(); return; }
     if (el.dataset.copy) { copy(el.dataset.copy); return; }
-    if (el.dataset.act === 'send') { sendReport(); return; }
+    if (el.dataset.act === 'help') { if (!S.sent) openHelp(); return; }
     if (el.dataset.act === 'copyreport') { copy(report()); return; }
     if (el.dataset.act === 'again') { S.results = null; S.self = {}; location.hash = '#home'; render(); input.value = ''; return; }
     if (el.dataset.act === 'reset') { S.results = null; S.file = null; S.canvas = null; S.topic = null; S.caption = ''; S.self = {}; location.hash = '#home'; render(); input.value = ''; return; }
