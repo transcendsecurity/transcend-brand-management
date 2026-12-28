@@ -67,7 +67,7 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 ## File naming
 Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM, BxM), the brand name on external files (Transcend-Security) and social platforms (IG, FB, LI, TT, YT, and LinkTree written in full). Other platforms are in sentence case: Web, Email, Print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
 
-1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring, B Marketing (Marketing-only files). Stage: wip, or a version like v1.
+1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring, B Branding & Marketing. Stage: wip, or a version like v1.
 2. Images and social files: `yyyymmdd-tss-PLATFORM_campaign_version`, e.g. `20261222-tss-IG_ready365_v2.png`
 3. Long-form public content: `yyyymmdd-tss-PLATFORM_campaigncategory_topic-with-hyphens_version`, e.g. `20261222-tss-LI_ready365_fire-safety_v1.png`
 4. Digital public content (media): `yyyymmdd_PLATFORM-size_campaign_version`, e.g. `20261222_LI-1200x627_ready365_v3.jpg`
