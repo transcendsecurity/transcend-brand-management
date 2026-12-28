@@ -1,7 +1,7 @@
 name: Publish Pocket Brand Manager
 
 # Publishes docs/ (the app) and transcend-brand-reference.md to GitHub Pages
-# every time main changes, so the app and the ChatGPT checker read the same live rules.
+# every time main changes, so the app always reads the live rules.
 on:
   push:
     branches: [main]
