@@ -52,7 +52,9 @@
     [/\bunbreakable\b/i, '"unbreakable"', 'No absolute claims.'],
     [/growing threat/i, '"growing threat"', 'Lead with the problem already solved, not fear.'],
     [/\b24\/7\b/, '"24/7"', 'Use "around the clock" instead.'],
-    [/—/, 'an em dash (—)', 'Use a comma, a period or parentheses.']
+    [/—/, 'an em dash (—)', 'Use a comma, a period or parentheses.'],
+    [/WE[\s.]SEE[\s.-]YOU|WE-SEE[\s.]YOU|\b866[-.\s]WE/i, 'the phone number written differently', 'Write it (866) WE-SEE-YOU or (866) 937-3396.'],
+    [/(?:^|[^(\d])866[-.\s)]*937[-.\s]*3396|\(866\)\s*937[.\s]3396/, 'the phone number written differently', 'Write it (866) 937-3396 or (866) WE-SEE-YOU.']
   ];
 
   // ---------- State ----------
