@@ -16,7 +16,7 @@ Upload a design and get a readability, design, and Transcend Brand Guidelines re
 Leave empty, or add the two Brand Guidelines PDFs and the logo PNGs as background. The rules come from GitHub through the Action below.
 
 ## Action
-Create new action, then paste `gpt-action-schema.yaml` into Schema. Authentication: None. Privacy policy: https://github.com/transcendsecurity/transcend-brand-rules (ChatGPT asks for one before you can share the GPT).
+Create new action, then paste `gpt-action-schema.yaml` into Schema. Authentication: None. Privacy policy: https://transcendsecurity.github.io/transcend-brand-management/ (ChatGPT asks for one before you can share the GPT).
 
 ## Capabilities
 Turn on Code Interpreter & Data Analysis (it is used to measure size and colours). Web search and image generation can stay off.

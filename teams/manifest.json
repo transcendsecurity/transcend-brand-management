@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "ac99e29a-61e9-4cbc-9a78-ad19dc17e59c",
+  "developer": {
+    "name": "Transcend Security Solutions",
+    "websiteUrl": "https://www.transcendsecurity.com",
+    "privacyUrl": "https://www.transcendsecurity.com",
+    "termsOfUseUrl": "https://www.transcendsecurity.com"
+  },
+  "name": {
+    "short": "Pocket Brand Manager",
+    "full": "Pocket Brand Manager by Transcend Security"
+  },
+  "description": {
+    "short": "Check a design against the five Transcend brand basics.",
+    "full": "Drop a design, pick where it runs and what it's about, and Pocket Brand Manager checks the file name, size, colors and caption against the Transcend Brand Guidelines. It shows what to fix, marks it on the design, and sends the report to Marketing in Teams. Files are checked on your device and are never uploaded."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0500B3",
+  "staticTabs": [
+    {
+      "entityId": "pocket-brand-manager",
+      "name": "Check a design",
+      "contentUrl": "https://transcendsecurity.github.io/transcend-brand-management/",
+      "websiteUrl": "https://transcendsecurity.github.io/transcend-brand-management/",
+      "scopes": ["personal"]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://transcendsecurity.github.io/transcend-brand-management/teams-config.html",
+      "canUpdateConfiguration": false,
+      "scopes": ["team", "groupChat"],
+      "context": ["channelTab", "privateChatTab", "meetingChatTab"]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["transcendsecurity.github.io"]
+}

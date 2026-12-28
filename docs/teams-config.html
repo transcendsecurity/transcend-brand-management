@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add Pocket Brand Manager</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+<script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+</head>
+<body>
+<div class="app" style="min-height:auto">
+  <header class="whitebar"><div class="topbar"><img src="assets/logo-horizontal-black.png" alt="Transcend Security"><span class="badge">Pocket Brand Manager</span></div></header>
+  <main>
+    <h1 class="title">Add Pocket Brand Manager to this channel</h1>
+    <p class="sub">Everyone in the channel can check a design against the five brand basics. Select Save to add the tab.</p>
+  </main>
+</div>
+<script>
+(function () {
+  var base = location.href.replace(/teams-config\.html.*$/, '');
+  microsoftTeams.app.initialize().then(function () {
+    microsoftTeams.pages.config.registerOnSaveHandler(function (saveEvent) {
+      microsoftTeams.pages.config.setConfig({
+        entityId: 'pocket-brand-manager',
+        contentUrl: base,
+        websiteUrl: base,
+        suggestedDisplayName: 'Pocket Brand Manager'
+      }).then(function () { saveEvent.notifySuccess(); }, function (e) { saveEvent.notifyFailure(String(e)); });
+    });
+    microsoftTeams.pages.config.setValidityState(true);
+  });
+})();
+</script>
+</body>
+</html>
