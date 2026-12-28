@@ -75,7 +75,8 @@ textarea:focus{outline:3px solid var(--mega);outline-offset:1px}
 .btn.ghost{background:var(--chrome);color:#000}
 .btn:focus-visible,.small:focus-visible,.textlink:focus-visible,.back:focus-visible{outline:3px solid var(--mega);outline-offset:2px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-.linkbtn{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--blue);text-decoration:none;font-family:var(--mono);font-weight:600;font-size:15px}
+.linkbtn{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--blue);text-decoration:none;font-family:var(--mono);font-weight:600;font-size:15px;background:none;border:0;padding:0 8px;cursor:pointer;border-radius:var(--r)}
+.linkbtn:focus-visible{outline:3px solid var(--mega);outline-offset:2px}
 
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--chrome)}
 .tab{all:unset;text-align:center;font-family:var(--mono);font-weight:600;font-size:15px;line-height:44px;color:var(--shadow);border-bottom:3px solid transparent;cursor:pointer}
@@ -127,3 +128,47 @@ textarea:focus{outline:3px solid var(--mega);outline-offset:1px}
 .guide li{margin:4px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:var(--cloud);font-size:14px;padding:10px 14px;border-radius:var(--r);z-index:10}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Desktop (layout C): 900px and wider ---------- */
+@media (min-width: 900px) {
+  .app { max-width: none; }
+  .hero, .whitebar, .progress, main, .footer { padding-left: max(40px, calc((100% - 1120px) / 2)); padding-right: max(40px, calc((100% - 1120px) / 2)); }
+  .hero { padding-top: 22px; padding-bottom: 40px; gap: 24px; }
+  .hero h1 { font-size: 36px; }
+  .hero p { font-size: 16px; }
+  .progress { padding-top: 24px; }
+  main { padding-top: 24px; padding-bottom: 40px; gap: 14px; }
+  h1.title { font-size: 32px; }
+
+  /* Home: drop zone full width, the five basics in one row */
+  .drop { min-height: 96px; }
+  .basics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .basics .basic { flex-direction: column; align-items: flex-start; }
+
+  /* Where it runs: six shapes in one row, topics four across */
+  .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chip.wide { grid-column: auto; }
+
+  /* Fixes: cards two across */
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .tabs { max-width: 480px; }
+  .passlist, .fixlist { max-width: 760px; }
+
+  /* Footer actions in one row */
+  .footer { flex-direction: row; align-items: center; justify-content: flex-end; gap: 16px; }
+  .footer .row { display: flex; gap: 8px; }
+  .footer .btn, .footer .row .btn { min-width: 200px; }
+  .footer .linkbtn { order: -1; margin-right: auto; }
+
+  /* How it should look: larger preview */
+  .preview img { max-height: 560px; }
+
+  /* Guidelines: sections two across */
+  .guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .guide > .back, .guide > h1, .guide > .sub, .guide > .btn { grid-column: 1 / -1; }
+  .guide > .btn { justify-self: start; min-width: 280px; }
+}
+@media (min-width: 1100px) {
+  .basics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
