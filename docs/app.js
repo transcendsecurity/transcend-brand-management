@@ -102,7 +102,7 @@
       '<h2 class="big">The basics</h2>' +
       basic('logo', '<span style="width:24px;height:30px;position:relative;display:block"><i style="position:absolute;left:0;top:0;width:18px;height:5px;background:#0500b3"></i><i style="position:absolute;left:0;bottom:0;width:18px;height:5px;background:#0500b3"></i></span>', 'Logo', 'Top left or bottom left on social. Never stretched or recolored.') +
       basic('color', '<span style="display:grid;grid-template-columns:1fr 1fr;width:56px;height:56px"><i style="background:#0500b3"></i><i style="background:#0ab8ed"></i><i style="background:#e35a15"></i><i style="background:#000053"></i></span>', 'Colors', 'Transcend Blue leads. Orange is for Fire Watch only, with Black text.') +
-      basic('fonts', '<span style="font-weight:600;font-size:22px">Aa</span>', 'Fonts', 'Inter for words, Mozilla Text for numbers and phone numbers.') +
+      basic('fonts', '<span style="font-weight:600;font-size:22px">Aa</span>', 'Fonts', 'Headlines in Microgramma Extd or Inter Bold. Inter for words, Mozilla Text for numbers and phone numbers.') +
       basic('wording', '<span style="font-family:\'Mozilla Text\',sans-serif;font-size:22px;color:#0500b3">“ ”</span>', 'Wording', 'Friendly and confident. No scare tactics, no "guaranteed."') +
       basic('size', '<span style="width:24px;height:30px;border:2px solid #0500b3;border-radius:2px;display:block"></span>', 'Size and file name', 'The right shape for where it runs, named the Transcend way.') +
       '<a class="textlink" href="#guide">Read the full Brand Guidelines</a>' +
