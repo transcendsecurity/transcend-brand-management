@@ -7,7 +7,7 @@
   // ---------- Settings ----------
   // Teams workflow address ("Post to a channel when a webhook request is received"). Reports are posted to that channel.
   // Leave empty to offer "Copy report for Marketing" instead.
-  var WORKFLOW_URL = '';
+  var WORKFLOW_URL = 'https://defaulte8aec70aa66940b0ad5538c2b45835.33.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/05/workflows/22b1c7533a3f40b99e1c50d58d8bd987/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=8kBWW55AcZfj3Zyn929ehOvh414_e4ZP_hjeKX9vBx8';
   // The living Brand Guidelines. Share it with "Anyone with the link" so people without Claude can open it.
   var BRAND_GUIDELINES_URL = 'https://claude.ai/artifact/AQnqEkgVaVSmwWDgK1ySE5';
   // The rules the checks use, published next to the app by .github/workflows/pages.yml.
