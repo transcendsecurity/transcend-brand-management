@@ -276,8 +276,35 @@
     ];
     if (fx.length) body.push({ type: 'TextBlock', wrap: true, text: fx.map(function (r, i) { return (i + 1) + '. **' + r.basic + ':** ' + r.plain; }).join('\n\n') });
     if (ps.length) body.push({ type: 'TextBlock', wrap: true, isSubtle: true, text: 'Passing: ' + ps.map(function (r) { return r.basic; }).join(', ') });
+    var img = markedImage();
+    if (img) body.splice(2, 0, { type: 'Image', url: img, altText: fx.length ? 'The design with each fix marked' : 'The design', size: 'Stretch' });
     if (S.note) body.push({ type: 'TextBlock', wrap: true, text: 'Note: ' + S.note });
     return { type: 'message', attachments: [{ contentType: 'application/vnd.microsoft.card.adaptive', contentUrl: null, content: { $schema: 'http://adaptivecards.io/schemas/adaptive-card.json', type: 'AdaptiveCard', version: '1.4', body: body } }] };
+  }
+  // A small copy of the design with each fix marked in pink, small enough to fit in a Teams card.
+  function markedImage() {
+    if (!S.canvas) return '';
+    var fx = fixes(), widths = [560, 460, 380, 320], qs = [0.72, 0.6, 0.5];
+    for (var wi = 0; wi < widths.length; wi++) {
+      var w = Math.min(widths[wi], S.canvas.width), h = Math.round(S.canvas.height * w / S.canvas.width);
+      var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.drawImage(S.canvas, 0, 0, w, h);
+      var lw = Math.max(2, Math.round(w / 180)), fs = Math.max(11, Math.round(w / 32)); var used = [];
+      fx.forEach(function (r, i) {
+        if (!r.box) return;
+        var bx = r.box[0] * w, by = r.box[1] * h, bw = r.box[2] * w, bh = r.box[3] * h;
+        x.fillStyle = 'rgba(254,144,201,0.18)'; x.fillRect(bx, by, bw, bh);
+        x.setLineDash([lw * 3, lw * 2]); x.lineWidth = lw; x.strokeStyle = '#fe90c9'; x.strokeRect(bx + lw / 2, by + lw / 2, bw - lw, bh - lw); x.setLineDash([]);
+        var label = (i + 1) + ' ' + r.short; x.font = '600 ' + fs + 'px "Mozilla Text", sans-serif';
+        var tw = x.measureText(label).width + fs, th = fs * 1.6, ly = by - th >= 0 ? by - th : by, lx = bx;
+        while (used.some(function (u) { return lx < u[0] + u[2] && lx + tw > u[0] && ly < u[1] + u[3] && ly + th > u[1]; })) lx += 4, lx = used.reduce(function (m, u) { return (ly < u[1] + u[3] && ly + th > u[1]) ? Math.max(m, u[0] + u[2] + 4) : m; }, lx);
+        if (lx + tw > w) { lx = bx; ly += th + 2; }
+        used.push([lx, ly, tw, th]); bx = lx;
+        x.fillStyle = '#fe90c9'; x.fillRect(bx, ly, tw, th); x.fillStyle = '#000000'; x.textBaseline = 'middle'; x.fillText(label, bx + fs / 2, ly + th / 2);
+      });
+      for (var qi = 0; qi < qs.length; qi++) { var u = c.toDataURL('image/jpeg', qs[qi]); if (u.length < 19000) return u; }
+    }
+    return '';
   }
   function sendReport() {
     if (S.sent) return;
