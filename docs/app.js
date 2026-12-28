@@ -52,7 +52,9 @@
     [/\bunbreakable\b/i, '"unbreakable"', 'No absolute claims.'],
     [/growing threat/i, '"growing threat"', 'Lead with the problem already solved, not fear.'],
     [/\b24\/7\b/, '"24/7"', 'Use "around the clock" instead.'],
-    [/—/, 'an em dash (—)', 'Use a comma, a period or parentheses.']
+    [/—/, 'an em dash (—)', 'Use a comma, a period or parentheses.'],
+    [/WE[\s.]SEE[\s.-]YOU|WE-SEE[\s.]YOU|\b866[-.\s]WE/i, 'the phone number written differently', 'Write it (866) WE-SEE-YOU or (866) 937-3396.'],
+    [/(?:^|[^(\d])866[-.\s)]*937[-.\s]*3396|\(866\)\s*937[.\s]3396/, 'the phone number written differently', 'Write it (866) 937-3396 or (866) WE-SEE-YOU.']
   ];
 
   // ---------- State ----------
@@ -184,23 +186,47 @@
       '</main><div class="footer"><button class="btn" type="button" data-act="reset">Check another design</button>' + teamsLink() + '</div>';
   }
 
+  var LOGO_ART = '<div class="logos">' +
+    '<figure style="background:#f6f6f6"><img src="assets/logo-horizontal-black.png" alt="Horizontal logo, black logotype"><figcaption>Horizontal · light grounds</figcaption></figure>' +
+    '<figure style="background:#0500b3"><img src="assets/logo-horizontal-white.png" alt="Horizontal logo, white logotype"><figcaption style="color:#f6f6f6">Horizontal · Transcend Blue or photos</figcaption></figure>' +
+    '<figure style="background:#fff"><img src="assets/icon-180.png" alt="Logomark, the T sphere" style="height:56px"><figcaption>Logomark · posts that don\'t promote a service</figcaption></figure></div>';
+  var FONT_ART = '<div class="fonts">' +
+    '<figure><img class="specimg" src="assets/microgramma-sample.png" alt="Microgramma Extd Bold: YOUR TRUSTED SECURITY ADVISOR. Medium: SECTION LABEL"><figcaption><b>Microgramma Extd</b> Bold for H1, Medium for H2 and section labels</figcaption></figure>' +
+    '<figure><div class="spec" style="font-family:Inter,sans-serif;font-weight:600">Peace of mind, around the clock.</div><div class="spec2" style="font-family:Inter,sans-serif">Inter Regular for body text. SemiBold for subheads, Bold for social headlines. Always sentence case.</div><figcaption><b>Inter</b> headlines, subheads and body</figcaption></figure>' +
+    '<figure><div class="spec" style="font-family:\'Mozilla Text\',sans-serif;font-weight:600">(866) WE-SEE-YOU</div><div class="spec2" style="font-family:\'Mozilla Text\',sans-serif">1080 × 1350 · info@transcendsecurity.com · 24 hours</div><figcaption><b>Mozilla Text</b> phone numbers, emails and numbers</figcaption></figure></div>';
+  function paletteArt() {
+    var main = ['Transcend Blue', 'Mega Blue', 'Ciel Blue', 'Chrome', 'Black', 'Cloud', 'American Jean', 'Amiri Blue', 'G-Shock', 'Blaze', 'Ciel Blue 400', 'Shade'];
+    return '<div class="palette">' + main.map(function (n) {
+      var p = PALETTE.filter(function (x) { return x.name === n; })[0]; if (!p) return '';
+      return '<div class="chipc"><span style="background:' + p.hex + '"></span><b>' + esc(n) + '</b><small class="mono">' + p.hex + '</small></div>';
+    }).join('') + '</div>';
+  }
+  function fallbackSections() {
+    var ul = function (items) { return '<ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>'; };
+    return [
+      ['logo', 'Logo', ul(['Use the logo files exactly as supplied. Never re-create, recolor, rotate, stretch or add effects.', 'Social posts: the logo goes top left or bottom left only.', 'Other pieces: the horizontal (long) logo goes top left. The stacked logo goes bottom left, bottom right, bottom center or top center.', 'Keep clear space of at least the logotype\'s height on every side.', 'Black logotype on Cloud and light grounds. White logotype on Transcend Blue, American Jean or photos.', 'The logomark (the T sphere) alone is for posts that don\'t promote a service.'])],
+      ['color', 'Colors', ul(['Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Use Cloud ' + sw('#f6f6f6') + '#f6f6f6 in place of pure white.', 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is for Fire Watch Operations only. Text on it is Black ' + sw('#000000') + '#000000.', 'Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. On light grounds, Ciel text uses Ciel Blue 400 ' + sw('#066e8e') + '#066e8e.', 'Blaze ' + sw('#ff5f15') + '#ff5f15 is digital only and never paired with G-Shock.', 'Text on light grounds is never lighter than Shade ' + sw('#707070') + '#707070.'])],
+      ['fonts', 'Fonts', ul(['Only Microgramma Extd, Inter and Mozilla Text.', 'Headlines in Microgramma Extd or Inter Bold. Subheads Inter SemiBold, body Inter Regular, in sentence case.', 'Mozilla Text for phone numbers, emails and runs of numbers.', 'Never stretch, condense or heavily track type.'])],
+      ['wording', 'Wording', ul(['Show problems as already solved by Transcend. Friendly, knowledgeable, never fear-led or hyped.', 'Avoid: cheap, budget, guaranteed, 100% safe, unbreakable, "growing threat," 24/7 (say "around the clock") and em dashes.', 'Use the Oxford comma in lists of three or more.', 'CTAs are a plain instruction plus the exact destination, like "Request a Quote."'])],
+      ['size', 'Size and file name', ul(['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxTSS_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxTSS_sop_incoming-leads_wip.pdf</span>. Use xM in place of xTSS when it relates to Marketing (SxM). Branding & Marketing files are BxM.', 'Brand assets start with tss inside Transcend, and Transcend-Security when the file goes outside the company.'])]
+    ];
+  }
   function guide() {
-    if (REF.loaded) return liveGuide();
-    var sec = function (id, title, items) { return '<section id="guide-' + id + '"><h2>' + title + '</h2><ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></section>'; };
-    return topbarWhite() + '<main class="guide"><a class="back" href="' + (S.results ? '#fixes' : '#home') + '">' + ARROW + 'Back</a><h1 class="title">The five basics</h1>' +
-      sec('logo', 'Logo', ['Use the logo files exactly as supplied. Never re-create, recolor, rotate, stretch or add effects.', 'Social posts: the logo goes top left or bottom left only.', 'Other pieces: the horizontal (long) logo goes top left. The stacked logo goes bottom left, bottom right, bottom center or top center.', 'Keep clear space of at least the logotype\'s height on every side.', 'Black logotype on Cloud and light grounds. White logotype on Transcend Blue, American Jean or photos.', 'The logomark (the T sphere) alone is for posts that don\'t promote a service.']) +
-      sec('color', 'Colors', ['Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Use Cloud ' + sw('#f6f6f6') + '#f6f6f6 in place of pure white.', 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is for Fire Watch Operations only. Text on it is Black ' + sw('#000000') + '#000000.', 'Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. On light grounds, Ciel text uses Ciel Blue 400 ' + sw('#066e8e') + '#066e8e.', 'Blaze ' + sw('#ff5f15') + '#ff5f15 is digital only and never paired with G-Shock.', 'Text on light grounds is never lighter than Shade ' + sw('#707070') + '#707070.', 'At most one word or number per headline in Ciel Blue.']) +
-      sec('fonts', 'Fonts', ['Only Microgramma Extd, Inter and Mozilla Text.', 'Inter for headlines (Bold), subheads (SemiBold) and body (Regular), in sentence case.', 'Mozilla Text for phone numbers, emails and runs of numbers.', 'Never stretch, condense or heavily track type.']) +
-      sec('wording', 'Wording', ['Show problems as already solved by Transcend. Friendly, knowledgeable, never fear-led or hyped.', 'Avoid: cheap, budget, guaranteed, 100% safe, unbreakable, "growing threat," 24/7 (say "around the clock") and em dashes.', 'Use the Oxford comma in lists of three or more.', 'CTAs are a plain instruction plus the exact destination, like "Request a Quote."', 'Partner names and badges need the Brand Manager\'s OK first.']) +
-      sec('size', 'Size and file name', ['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxTSS_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxTSS_sop_incoming-leads_wip.pdf</span>. Use xM in place of xTSS when it relates to Marketing (SxM). Branding & Marketing files are BxM.', 'Lowercase, except department codes (like SxTSS, SxM, BxM), platforms (IG, FB, LI, TT, YT) and Transcend-Security.', 'Brand assets start with tss inside Transcend, and Transcend-Security when the file goes outside the company.']) +
-      '<a class="btn" href="' + BRAND_GUIDELINES_URL + '" target="_blank" rel="noopener">Open the full Brand Guidelines</a>' +
-      '<p class="sub">' + (REF.failed ? 'The live rules could not be loaded, so this is the built-in copy. ' : '') + 'Questions go to Marketing.</p></main>';
+    var secs = REF.loaded ? liveSections() : fallbackSections();
+    var h = (location.hash || '').replace('#guide-', ''), cur = secs.filter(function (x) { return x[0] === h; })[0] || secs[0];
+    var extra = cur[0] === 'logo' ? LOGO_ART : cur[0] === 'color' ? paletteArt() : cur[0] === 'fonts' ? FONT_ART : '';
+    return topbarWhite() + '<main class="guide"><a class="back" href="' + (S.results ? '#fixes' : '#home') + '">' + ARROW + 'Back</a>' +
+      '<div class="gtitle"><div><h1 class="title">Brand Guidelines</h1><p class="sub">' + (REF.loaded ? 'Live from the Transcend brand reference' + (REF.updated ? ', updated ' + esc(REF.updated) : '') + '.' : (REF.failed ? 'The live rules could not be loaded, so this is the built-in copy.' : 'Loading the live rules.')) + '</p></div>' +
+      '<a class="btn" href="' + BRAND_GUIDELINES_URL + '" target="_blank" rel="noopener">Open the full Brand Guidelines</a></div>' +
+      '<nav class="gtabs" aria-label="Topics">' + secs.map(function (x) { return '<a href="#guide-' + x[0] + '"' + (x === cur ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>' +
+      '<section class="gsec" aria-labelledby="gs-h"><h2 id="gs-h">' + cur[1] + '</h2>' + extra + cur[2] + '</section>' +
+      '<p class="sub">Questions go to Marketing.</p></main>';
   }
 
   // Sections of the live reference shown for each basic
   var GUIDE_MAP = [['logo', 'Logo', ['Logo']], ['color', 'Colors', ['Palette']], ['fonts', 'Fonts', ['Typography']], ['wording', 'Wording', ['Voice']], ['size', 'Size and file name', ['Channel sizes', 'File naming']], ['social', 'Social posts', ['Social posts']], ['more', 'Icons and imagery', ['Icons', 'Imagery']]];
   function refSection(title) {
-    var re = new RegExp('^## ' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'm'), m = REF.md.match(re);
+    var re = new RegExp('^## ' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:[ \\t].*)?$', 'm'), m = REF.md.match(re);
     if (!m) return '';
     var rest = REF.md.slice(m.index + m[0].length), end = rest.search(/^## /m);
     return (end < 0 ? rest : rest.slice(0, end)).trim();
@@ -215,21 +241,22 @@
       var li = line.match(/^\s*(?:-|\d+\.)\s+(.*)$/);
       if (li) { if (!list) { out += '<ul>'; list = true; } out += '<li>' + mdInline(li[1]) + '</li>'; return; }
       if (list) { out += '</ul>'; list = null; }
-      if (/^### /.test(line)) out += '<h3 style="font-size:15px;margin:10px 0 4px">' + mdInline(line.slice(4)) + '</h3>';
-      else if (line.trim()) out += '<p style="margin:6px 0;font-size:14px;line-height:1.55">' + mdInline(line) + '</p>';
+      if (/^### /.test(line)) out += '<h3>' + mdInline(line.slice(4)) + '</h3>';
+      else if (line.trim()) out += '<p>' + mdInline(line) + '</p>';
     });
     if (list) out += '</ul>';
     return out;
   }
-  function liveGuide() {
-    var body = GUIDE_MAP.map(function (g) {
-      var html = g[2].map(function (t) { var sct = refSection(t); return sct ? (g[2].length > 1 ? '<h3 style="font-size:15px;margin:10px 0 4px">' + t + '</h3>' : '') + mdBlock(sct) : ''; }).join('');
-      return html ? '<section id="guide-' + g[0] + '"><h2>' + g[1] + '</h2>' + html + '</section>' : '';
-    }).join('');
-    return topbarWhite() + '<main class="guide"><a class="back" href="' + (S.results ? '#fixes' : '#home') + '">' + ARROW + 'Back</a><h1 class="title">Brand Guidelines</h1>' +
-      '<p class="sub" style="margin:0">Live from the Transcend brand reference' + (REF.updated ? ', updated ' + esc(REF.updated) : '') + '.</p>' +
-      '<a class="btn" href="' + BRAND_GUIDELINES_URL + '" target="_blank" rel="noopener">Open the full Brand Guidelines</a>' + body +
-      '<p class="sub">Questions go to Marketing.</p></main>';
+  var SKIP = /A name that matches no pattern|^- Tints and shades/;
+  function liveSections() {
+    var out = GUIDE_MAP.map(function (g) {
+      var html = g[2].map(function (t) {
+        var sct = refSection(t).split('\n').filter(function (l) { return !SKIP.test(l); }).join('\n');
+        return sct ? (g[2].length > 1 ? '<h3>' + t + '</h3>' : '') + mdBlock(sct) : '';
+      }).join('');
+      return html ? [g[0], g[1], html] : null;
+    }).filter(Boolean);
+    return out.length ? out : fallbackSections();
   }
   function loadReference() {
     fetch(REFERENCE_URL, { cache: 'no-store' }).then(function (r) {
@@ -494,7 +521,7 @@
     else { if (h !== 'home' && h !== '') { history.replaceState(null, '', '#home'); } html = home(); }
     if (html === '') return; // a redirect will re-render
     app.innerHTML = html;
-    if (h.indexOf('guide-') === 0) { var el = document.getElementById(h); if (el) el.scrollIntoView(); } else window.scrollTo(0, 0);
+    if (h.indexOf('guide-') === 0 && document.querySelector('.gtabs')) { var y = window.scrollY; window.scrollTo(0, Math.min(y, document.querySelector('.gtabs').offsetTop)); } else window.scrollTo(0, 0);
     var focus = app.querySelector('h1'); if (focus) { focus.setAttribute('tabindex', '-1'); }
   }
 
