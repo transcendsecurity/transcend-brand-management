@@ -208,3 +208,8 @@ a.btn:hover,a.btn:visited,a.btn:focus{color:var(--cloud)}a.btn.ghost:hover,a.btn
 .gsec li{position:relative;padding-left:20px}
 .gsec li::before{content:"\25AA";position:absolute;left:2px;top:0;color:var(--blue)}
 .fonts .specimg{width:100%;max-width:280px;height:auto;display:block}
+.mark.below span{top:auto;bottom:-26px}
+.safe{position:absolute;inset:5%;border:1px dashed rgba(246,246,246,.8);border-radius:var(--r);pointer-events:none;box-shadow:0 0 0 1px rgba(3,1,20,.15) inset}
+.nomark{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:0 4px 18px rgba(3,1,20,.25);line-height:1.45;text-align:left}
+.nomark b{display:block;font-family:var(--mono);font-weight:600;font-size:15px}
+.nomark p{margin:4px 0 0!important;font-size:13px!important;color:var(--shadow)}

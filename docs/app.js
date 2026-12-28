@@ -158,20 +158,33 @@
     return '<ul class="passlist">' + ps.map(function (r) { return '<li><span class="ok" aria-hidden="true">' + CHECK + '</span><div><b>' + r.basic + '</b><span class="good">Good</span><p>' + r.passText + '</p></div></li>'; }).join('') + '</ul>';
   }
 
+  // Where things should go, for fixes the app can't locate on the design (the logo).
+  function zones(fx) {
+    var z = [], i = fx.map(function (r) { return r.id; }).indexOf('logo-self'); if (i < 0) return z;
+    var n = (i + 1) + ' ';
+    if (shape().social) { z.push({ box: [0.04, 0.03, 0.36, 0.15], label: n + 'Logo here' }); z.push({ box: [0.04, 0.82, 0.36, 0.15], label: n + 'or here', below: true }); }
+    else z.push({ box: [0.04, 0.03, 0.4, 0.12], label: n + 'Logo here' });
+    return z;
+  }
+  function markHtml(box, label, below) {
+    return '<div class="mark' + (below ? ' below' : '') + '" style="left:' + (box[0] * 100) + '%;top:' + (box[1] * 100) + '%;width:' + (box[2] * 100) + '%;height:' + (box[3] * 100) + '%"><span>' + esc(label) + '</span></div>';
+  }
   function look() {
-    var fx = fixes(), marks = '';
+    var fx = fixes(), marks = '', zs = zones(fx), any = false;
     if (!S.results) { location.hash = '#home'; return ''; }
-    if (S.view === 'fixes') fx.forEach(function (r, i) {
-      if (!r.box) return;
-      marks += '<div class="mark" style="left:' + (r.box[0] * 100) + '%;top:' + (r.box[1] * 100) + '%;width:' + (r.box[2] * 100) + '%;height:' + (r.box[3] * 100) + '%"><span>' + (i + 1) + ' ' + esc(r.short) + '</span></div>';
-    });
+    if (S.view === 'fixes') {
+      fx.forEach(function (r, i) { if (r.box) { any = true; marks += markHtml(r.box, (i + 1) + ' ' + r.short); } });
+      zs.forEach(function (z) { any = true; marks += markHtml(z.box, z.label, z.below); });
+      if (any) marks += '<div class="safe" aria-hidden="true"></div>';
+      else if (fx.length) marks += '<div class="nomark"><b>Nothing to mark on this design</b><p>The fixes below aren\'t things the app can point to on the picture. Check each one yourself.</p></div>';
+    }
     return topbarWhite() +
       '<main><a class="back" href="#fixes">' + ARROW + 'Back to fixes</a>' +
       '<div><p class="sub" style="margin:0">' + esc(meta()) + '</p><h1 class="title">How it should look</h1></div>' +
       '<div class="switch" role="group" aria-label="View"><button type="button" data-view="now" aria-pressed="' + (S.view === 'now') + '">Now</button><button type="button" data-view="fixes" aria-pressed="' + (S.view === 'fixes') + '">Fixes marked</button></div>' +
       '<div class="preview"><img src="' + S.url + '" alt="' + (S.view === 'fixes' ? 'Your design with the fixes marked' : 'Your design as uploaded') + '">' + marks + '</div>' +
-      '<p class="caption">Pink marks where to change it. Fixes without a mark are not shown on the design.</p>' +
-      (fx.length ? '<ol class="fixlist">' + fx.map(function (r, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + r.basic + '</b>' + r.lookText + (r.box ? '' : '<br><span class="muted">Not shown on the design.</span>') + '</div></li>'; }).join('') + '</ol>' : '<p class="note">Nothing to fix.</p>') +
+      '<p class="caption">' + (S.view === 'fixes' ? 'Pink marks what to change and where things should go. The dashed white line is the safe margin.' : 'Your design as uploaded.') + '</p>' +
+      (fx.length ? '<ol class="fixlist">' + fx.map(function (r, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + r.basic + '</b>' + r.lookText + (r.box ? '' : (r.id === 'logo-self' ? '' : '<br><span class="muted">Not shown on the design.</span>')) + '</div></li>'; }).join('') + '</ol>' : '<p class="note">Nothing to fix.</p>') +
       '</main><div class="footer"><button class="btn" type="button" data-act="again">Check again</button>' + teamsLink() + '</div>';
   }
 
@@ -311,25 +324,24 @@
   // A small copy of the design with each fix marked in pink, small enough to fit in a Teams card.
   function markedImage() {
     if (!S.canvas) return '';
-    var fx = fixes(), widths = [560, 460, 380, 320], qs = [0.72, 0.6, 0.5];
+    var fx = fixes(), widths = [560, 460, 380, 320, 270, 230], qs = [0.72, 0.6, 0.5, 0.4];
     for (var wi = 0; wi < widths.length; wi++) {
       var w = Math.min(widths[wi], S.canvas.width), h = Math.round(S.canvas.height * w / S.canvas.width);
       var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d');
       x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.drawImage(S.canvas, 0, 0, w, h);
       var lw = Math.max(2, Math.round(w / 180)), fs = Math.max(11, Math.round(w / 32)); var used = [];
-      fx.forEach(function (r, i) {
-        if (!r.box) return;
+      fx.map(function (r, i) { return r.box ? { box: r.box, label: (i + 1) + ' ' + r.short } : null; }).filter(Boolean).concat(zones(fx)).forEach(function (r) {
         var bx = r.box[0] * w, by = r.box[1] * h, bw = r.box[2] * w, bh = r.box[3] * h;
         x.fillStyle = 'rgba(254,144,201,0.18)'; x.fillRect(bx, by, bw, bh);
         x.setLineDash([lw * 3, lw * 2]); x.lineWidth = lw; x.strokeStyle = '#fe90c9'; x.strokeRect(bx + lw / 2, by + lw / 2, bw - lw, bh - lw); x.setLineDash([]);
-        var label = (i + 1) + ' ' + r.short; x.font = '600 ' + fs + 'px "Mozilla Text", sans-serif';
+        var label = r.label; x.font = '600 ' + fs + 'px "Mozilla Text", sans-serif';
         var tw = x.measureText(label).width + fs, th = fs * 1.6, ly = by - th >= 0 ? by - th : by, lx = bx;
         while (used.some(function (u) { return lx < u[0] + u[2] && lx + tw > u[0] && ly < u[1] + u[3] && ly + th > u[1]; })) lx += 4, lx = used.reduce(function (m, u) { return (ly < u[1] + u[3] && ly + th > u[1]) ? Math.max(m, u[0] + u[2] + 4) : m; }, lx);
         if (lx + tw > w) { lx = bx; ly += th + 2; }
         used.push([lx, ly, tw, th]); bx = lx;
         x.fillStyle = '#fe90c9'; x.fillRect(bx, ly, tw, th); x.fillStyle = '#000000'; x.textBaseline = 'middle'; x.fillText(label, bx + fs / 2, ly + th / 2);
       });
-      for (var qi = 0; qi < qs.length; qi++) { var u = c.toDataURL('image/jpeg', qs[qi]); if (u.length < 19000) return u; }
+      for (var qi = 0; qi < qs.length; qi++) { var u = c.toDataURL('image/jpeg', qs[qi]); if (u.length < 22000) return u; }
     }
     return '';
   }
@@ -504,10 +516,10 @@
 
   function selfLogo(s, t) {
     var where = s.social ? 'top left or bottom left' : (t && t.internal ? 'top left (horizontal logo)' : 'top left for the horizontal logo, or bottom or top center for the stacked logo');
-    return { id: 'logo-self', basic: 'Logo', status: 'self', anchor: 'logo', anchorLabel: 'Logo', title: 'Check the logo yourself', short: 'Logo', detail: 'Is the logo ' + where + ', with room around it, and not stretched or recolored?', plain: 'Logo placement not confirmed yet (' + where + ').', lookText: 'Logo ' + where + ', with clear space', rule: (s.social ? 'On social posts the logo goes top left or bottom left only. ' : '') + 'Clear space is at least the logotype\'s height on every side.', passText: 'Confirmed: ' + where + ', with room around it' };
+    return { id: 'logo-self', basic: 'Logo', status: 'self', anchor: 'logo', anchorLabel: 'Logo', title: 'Check the logo yourself', short: 'Logo', detail: 'Is the logo ' + where + ', with room around it, and not stretched or recolored?', plain: 'Logo placement not confirmed yet (' + where + ').', lookText: s.social ? 'Move it into a pink zone: top left or bottom left, with clear space.' : 'Move it into the pink zone, top left, with clear space.', rule: (s.social ? 'On social posts the logo goes top left or bottom left only. ' : '') + 'Clear space is at least the logotype\'s height on every side.', passText: 'Confirmed: ' + where + ', with room around it' };
   }
   function selfFonts() {
-    return { id: 'fonts-self', basic: 'Fonts', status: 'self', anchor: 'fonts', anchorLabel: 'Fonts', title: 'Check the fonts yourself', short: 'Fonts', detail: 'Are the words in Inter, with phone numbers and other numbers in Mozilla Text?', plain: 'Fonts not confirmed yet.', lookText: 'Inter for words, Mozilla Text for numbers', rule: 'Only Microgramma Extd, Inter and Mozilla Text. Never stretched or condensed.', passText: 'Confirmed: Inter and Mozilla Text only' };
+    return { id: 'fonts-self', basic: 'Fonts', status: 'self', anchor: 'fonts', anchorLabel: 'Fonts', title: 'Check the fonts yourself', short: 'Fonts', detail: 'Are the words in Inter, with phone numbers and other numbers in Mozilla Text?', plain: 'Fonts not confirmed yet.', lookText: 'Headlines in Microgramma Extd or Inter Bold, Inter for words, Mozilla Text for numbers', rule: 'Only Microgramma Extd, Inter and Mozilla Text. Never stretched or condensed.', passText: 'Confirmed: Inter and Mozilla Text only' };
   }
 
   // ---------- Render and events ----------
