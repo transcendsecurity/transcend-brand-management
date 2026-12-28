@@ -94,7 +94,7 @@
   // ---------- Screens ----------
   function home() {
     return '<header class="hero"><div class="topbar"><img src="assets/logo-horizontal-white.png" alt="Transcend Security"><span class="badge">Pocket Brand Manager</span></div>' +
-      '<div><h1>Making something with the Transcend brand?</h1><p>Drop a design below to check it against the five basics.</p></div></header>' +
+      '<div><h1>Sending out something with the Transcend brand?</h1><p>Drop a design below to check it against the five basics.</p></div></header>' +
       '<main>' +
       '<button class="drop" id="drop" type="button" aria-describedby="drop-hint"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>' +
       '<span><b>Drop a design to check it</b><span id="drop-hint">or tap to choose a file. PNG, JPG, WebP or PDF.</span></span></button>' +
