@@ -207,3 +207,4 @@ a.btn:hover,a.btn:visited,a.btn:focus{color:var(--cloud)}a.btn.ghost:hover,a.btn
 .gsec ul{list-style:none;padding-left:0}
 .gsec li{position:relative;padding-left:20px}
 .gsec li::before{content:"\25AA";position:absolute;left:2px;top:0;color:var(--blue)}
+.fonts .specimg{width:100%;max-width:280px;height:auto;display:block}
