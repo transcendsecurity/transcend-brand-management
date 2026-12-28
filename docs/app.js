@@ -39,7 +39,7 @@
     { id: 'service', label: 'A service', slug: 'service', note: '<b>A service picked:</b> Transcend Blue ' + sw('#0500b3') + '#0500b3 leads, and the full logo is used, not the logomark alone.' },
     { id: 'firewatch', label: 'Fire Watch', slug: 'fire-watch', note: '<b>Fire Watch picked:</b> the check expects G-Shock orange ' + sw('#e35a15') + '#e35a15 to lead, with Black ' + sw('#000000') + '#000000 text on it.' },
     { id: 'careers', label: 'Careers or Phoenix office', slug: 'careers', note: '<b>Careers or Phoenix office picked:</b> Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. Never use it as text on light grounds.' },
-    { id: 'internal', label: 'Internal Document/SOP', slug: 'document', internal: true, note: '<b>Internal Document/SOP picked:</b> the horizontal logo goes top left, and the file name follows the internal pattern, like tss-2026-27_SxM_sop_incoming-leads_wip.pdf.' },
+    { id: 'internal', label: 'Internal Document/SOP', slug: 'document', internal: true, note: '<b>Internal Document/SOP picked:</b> the horizontal logo goes top left, and the file name follows the internal pattern, like tss-2026-27_SxTSS_sop_incoming-leads_wip.pdf.' },
     { id: 'event', label: 'Event or partnership', slug: 'event', note: '<b>Event or partnership picked:</b> partner names and badges need the Brand Manager\'s OK before this goes out.' },
     { id: 'notservice', label: 'Not a service', slug: 'post', note: '<b>Not a service picked:</b> the logomark alone is fine here.' },
     { id: 'other', label: 'Something else', slug: 'campaign', wide: true, note: '<b>Something else picked:</b> Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Ask Marketing if unsure.' }
@@ -192,7 +192,7 @@
       sec('color', 'Colors', ['Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Use Cloud ' + sw('#f6f6f6') + '#f6f6f6 in place of pure white.', 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is for Fire Watch Operations only. Text on it is Black ' + sw('#000000') + '#000000.', 'Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. On light grounds, Ciel text uses Ciel Blue 400 ' + sw('#066e8e') + '#066e8e.', 'Blaze ' + sw('#ff5f15') + '#ff5f15 is digital only and never paired with G-Shock.', 'Text on light grounds is never lighter than Shade ' + sw('#707070') + '#707070.', 'At most one word or number per headline in Ciel Blue.']) +
       sec('fonts', 'Fonts', ['Only Microgramma Extd, Inter and Mozilla Text.', 'Inter for headlines (Bold), subheads (SemiBold) and body (Regular), in sentence case.', 'Mozilla Text for phone numbers, emails and runs of numbers.', 'Never stretch, condense or heavily track type.']) +
       sec('wording', 'Wording', ['Show problems as already solved by Transcend. Friendly, knowledgeable, never fear-led or hyped.', 'Avoid: cheap, budget, guaranteed, 100% safe, unbreakable, "growing threat," 24/7 (say "around the clock") and em dashes.', 'Use the Oxford comma in lists of three or more.', 'CTAs are a plain instruction plus the exact destination, like "Request a Quote."', 'Partner names and badges need the Brand Manager\'s OK first.']) +
-      sec('size', 'Size and file name', ['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxM_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf</span>.', 'Lowercase, except department codes (SxM, TxM, AxM, OxM, TMxM, BxM), platforms (IG, FB, LI, TT, YT) and Transcend-Security.', 'Brand assets start with tss inside Transcend, and Transcend-Security when the file goes outside the company.']) +
+      sec('size', 'Size and file name', ['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxTSS_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxTSS_sop_incoming-leads_wip.pdf</span>. Use xM in place of xTSS when it relates to Marketing (SxM). Branding & Marketing files are BxM.', 'Lowercase, except department codes (like SxTSS, SxM, BxM), platforms (IG, FB, LI, TT, YT) and Transcend-Security.', 'Brand assets start with tss inside Transcend, and Transcend-Security when the file goes outside the company.']) +
       '<a class="btn" href="' + BRAND_GUIDELINES_URL + '" target="_blank" rel="noopener">Open the full Brand Guidelines</a>' +
       '<p class="sub">' + (REF.failed ? 'The live rules could not be loaded, so this is the built-in copy. ' : '') + 'Questions go to Marketing.</p></main>';
   }
@@ -364,7 +364,7 @@
 
   var SEG = '[a-z0-9]+(?:-[a-z0-9]+)*', PLAT = '(?:IG|FB|LI|TT|YT|LinkTree|Web|Email|Print)', DATE = '(\\d{4})(\\d{2})(\\d{2})', EXT = '\\.[a-z0-9]+$';
   var NAME_PATTERNS = [
-    new RegExp('^tss-(\\d{4})-(\\d{2})_(?:S|T|A|O|TM|B)xM_' + SEG + '_' + SEG + '_(?:wip|v\\d+)' + EXT),
+    new RegExp('^tss-(\\d{4})-(\\d{2})_(?:(?:S|T|A|O|TM)x(?:TSS|M)|BxM)_' + SEG + '_' + SEG + '_(?:wip|v\\d+)' + EXT),
     new RegExp('^' + DATE + '-tss-' + PLAT + '_' + SEG + '_v\\d+' + EXT),
     new RegExp('^' + DATE + '-tss-' + PLAT + '_' + SEG + '_' + SEG + '_v\\d+' + EXT),
     new RegExp('^' + DATE + '_' + PLAT + '-\\d+x\\d+_' + SEG + '_v\\d+' + EXT),
@@ -384,7 +384,7 @@
   }
   function suggestName(s, t) {
     var ext = (S.file.name.match(/\.([a-z0-9]+)$/i) || [, 'png'])[1].toLowerCase(); if (ext === 'jpeg') ext = 'jpg';
-    if (t && t.internal) { var y = new Date().getFullYear(); return 'tss-' + y + '-' + ('' + (y + 1)).slice(-2) + '_SxM_sop_' + slugFrom(S.file.name, 'document-topic') + '_wip.' + ext; }
+    if (t && t.internal) { var y = new Date().getFullYear(); return 'tss-' + y + '-' + ('' + (y + 1)).slice(-2) + '_SxTSS_sop_' + slugFrom(S.file.name, 'document-topic') + '_wip.' + ext; }
     return today() + '-tss-' + s.platform + '_' + (t ? t.slug : 'campaign') + '_v1.' + ext;
   }
   function slugFrom(n, fb) { var s = n.replace(/\.[^.]+$/, '').toLowerCase().replace(/\b(final|copy|new|draft|v\d+)\b/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return s || fb; }
@@ -392,7 +392,7 @@
     var n = S.file.name, base = { id: 'name', basic: 'Size and file name', anchor: 'size', anchorLabel: 'File naming' };
     if (nameOk(n)) return Object.assign(base, { status: 'pass', passText: '<span class="mono">' + esc(n) + '</span>' });
     var sug = suggestName(s, t);
-    return Object.assign(base, { status: 'fix', title: 'Rename the file', short: 'File name', copy: sug, detail: 'It\'s <span class="mono">' + esc(n) + '</span> now. Save it as <span class="mono">' + esc(sug) + '</span>' + (t && t.internal ? ', with your department code in place of SxM.' : '.'), plain: 'Rename "' + n + '" to "' + sug + '".', lookText: '<span class="mono">' + esc(n) + '</span> ' + ARROW + ' <span class="mono">' + esc(sug) + '</span>', rule: (t && t.internal ? 'tss, school year, department, type, topic, stage' : 'date, tss, where it runs, topic, version') + ', so anyone can find the latest copy.' });
+    return Object.assign(base, { status: 'fix', title: 'Rename the file', short: 'File name', copy: sug, detail: 'It\'s <span class="mono">' + esc(n) + '</span> now. Save it as <span class="mono">' + esc(sug) + '</span>' + (t && t.internal ? ', with your department code in place of SxTSS (use xM, like SxM, if it relates to Marketing).' : '.'), plain: 'Rename "' + n + '" to "' + sug + '".', lookText: '<span class="mono">' + esc(n) + '</span> ' + ARROW + ' <span class="mono">' + esc(sug) + '</span>', rule: (t && t.internal ? 'tss, school year, department, type, topic, stage' : 'date, tss, where it runs, topic, version') + ', so anyone can find the latest copy.' });
   }
 
   function checkColors(t) {
