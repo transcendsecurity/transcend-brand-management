@@ -2,9 +2,7 @@
 
 The single source for the Transcend Security brand design checker.
 
-- `transcend-brand-reference.md`: the guidelines and every rule the checker scores. **Edit this file to change a rule.** The ChatGPT checker reads it fresh at the start of every review.
-- `gpt-instructions.md`: how the Custom GPT is set up, and the instructions to paste into it.
-- `gpt-action-schema.yaml`: the GPT Action that fetches the reference from this repo.
+- `transcend-brand-reference.md`: the guidelines and every rule the checker scores. **Edit this file to change a rule.** Pocket Brand Manager reads it fresh every time it opens.
 
 Keep rule ids (`r-`, `d-`, `b-`, `c-`) stable so reports stay comparable. When a rule changes here, ask Claude to update the Claude checker to match.
 
@@ -28,7 +26,7 @@ The rules live in `docs/app.js` (`PALETTE`, `SHAPES`, `TOPICS`, `BANNED`, `NAME_
 
 ### Turn on GitHub Pages
 
-Settings > Pages > Build and deployment: Source "GitHub Actions". The workflow in `.github/workflows/pages.yml` then publishes the app and `transcend-brand-reference.md` (as `brand-reference.md`) every time `main` changes. The app is at https://transcendsecurity.github.io/transcend-brand-management/ and the live rules at https://transcendsecurity.github.io/transcend-brand-management/brand-reference.md, which the ChatGPT checker reads too.
+Settings > Pages > Build and deployment: Source "GitHub Actions". The workflow in `.github/workflows/pages.yml` then publishes the app and `transcend-brand-reference.md` (as `brand-reference.md`) every time `main` changes. The app is at https://transcendsecurity.github.io/transcend-brand-management/ and the live rules at https://transcendsecurity.github.io/transcend-brand-management/brand-reference.md.
 
 ### Live rules
 
