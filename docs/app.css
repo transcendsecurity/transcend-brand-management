@@ -208,3 +208,21 @@ a.btn:hover,a.btn:visited,a.btn:focus{color:var(--cloud)}a.btn.ghost:hover,a.btn
 .gsec li{position:relative;padding-left:20px}
 .gsec li::before{content:"\25AA";position:absolute;left:2px;top:0;color:var(--blue)}
 .fonts .specimg{width:100%;max-width:280px;height:auto;display:block}
+.mark.below span{top:auto;bottom:-26px}
+.safe{position:absolute;inset:5%;border:1px dashed rgba(246,246,246,.8);border-radius:var(--r);pointer-events:none;box-shadow:0 0 0 1px rgba(3,1,20,.15) inset}
+.nomark{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:0 4px 18px rgba(3,1,20,.25);line-height:1.45;text-align:left}
+.nomark b{display:block;font-family:var(--mono);font-weight:600;font-size:15px}
+.nomark p{margin:4px 0 0!important;font-size:13px!important;color:var(--shadow)}
+
+/* Get help sheet */
+.inp{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--chrome);border-radius:var(--r);font:14px Inter,sans-serif;background:#fff;color:#000}
+.inp:focus{outline:3px solid var(--mega);outline-offset:1px}
+.sheetbg{position:fixed;inset:0;background:rgba(3,1,20,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:480px;margin:0 auto;background:var(--cloud);border-radius:12px 12px 0 0;padding:12px 20px 28px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(3,1,20,.2);max-height:90vh;overflow:auto}
+.sheet h2{margin:0;font-size:18px}
+.grab{width:40px;height:4px;border-radius:2px;background:#b3b3b3;align-self:center}
+.linkbtn[disabled]{color:var(--teal);cursor:default}
+@media (min-width: 900px){.sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:480px;border-radius:var(--r);padding:24px}.grab{display:none}}
+.seecard{background:#fff;border:1px solid var(--chrome);border-radius:var(--r);padding:12px 14px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.seecard b{display:block;font-family:var(--mono);font-weight:600;font-size:14px}
+.seecard .muted{color:var(--shadow)}
