@@ -73,6 +73,7 @@ textarea:focus{outline:3px solid var(--mega);outline-offset:1px}
 .footer .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{all:unset;box-sizing:border-box;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--mono);font-weight:600;font-size:16px;border-radius:var(--r);cursor:pointer;background:var(--blue);color:var(--cloud);padding:0 12px}
 .btn.ghost{background:var(--chrome);color:#000}
+a.btn:hover,a.btn:visited,a.btn:focus{color:var(--cloud)}a.btn.ghost:hover,a.btn.ghost:visited,a.btn.ghost:focus{color:#000}a.btn:hover{background:var(--mega)}a.btn.ghost:hover{background:var(--lite,#d0d5de)}
 .btn:focus-visible,.small:focus-visible,.textlink:focus-visible,.back:focus-visible{outline:3px solid var(--mega);outline-offset:2px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .linkbtn{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--blue);text-decoration:none;font-family:var(--mono);font-weight:600;font-size:15px;background:none;border:0;padding:0 8px;cursor:pointer;border-radius:var(--r)}
