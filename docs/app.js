@@ -99,12 +99,12 @@
       '<button class="drop" id="drop" type="button" aria-describedby="drop-hint"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>' +
       '<span><b>Drop a design to check it</b><span id="drop-hint">or tap to choose a file. PNG, JPG, WebP or PDF.</span></span></button>' +
       (S.error ? '<p class="err" role="alert">' + esc(S.error) + '</p>' : '') +
-      '<h2 class="big">The basics</h2>' +
+      '<h2 class="big">The basics</h2><div class="basics">' +
       basic('logo', '<span style="width:24px;height:30px;position:relative;display:block"><i style="position:absolute;left:0;top:0;width:18px;height:5px;background:#0500b3"></i><i style="position:absolute;left:0;bottom:0;width:18px;height:5px;background:#0500b3"></i></span>', 'Logo', 'Top left or bottom left on social. Never stretched or recolored.') +
       basic('color', '<span style="display:grid;grid-template-columns:1fr 1fr;width:56px;height:56px"><i style="background:#0500b3"></i><i style="background:#0ab8ed"></i><i style="background:#e35a15"></i><i style="background:#000053"></i></span>', 'Colors', 'Transcend Blue leads. Orange is for Fire Watch only, with Black text.') +
       basic('fonts', '<span style="font-weight:600;font-size:22px">Aa</span>', 'Fonts', 'Headlines in Microgramma Extd or Inter Bold. Inter for words, Mozilla Text for numbers and phone numbers.') +
       basic('wording', '<span style="font-family:\'Mozilla Text\',sans-serif;font-size:22px;color:#0500b3">“ ”</span>', 'Wording', 'Friendly and confident. No scare tactics, no "guaranteed."') +
-      basic('size', '<span style="width:24px;height:30px;border:2px solid #0500b3;border-radius:2px;display:block"></span>', 'Size and file name', 'The right shape for where it runs, named the Transcend way.') +
+      basic('size', '<span style="width:24px;height:30px;border:2px solid #0500b3;border-radius:2px;display:block"></span>', 'Size and file name', 'The right shape for where it runs, named the Transcend way.') + '</div>' +
       '<a class="textlink" href="#guide">Read the full Brand Guidelines</a>' +
       '</main>';
   }
@@ -136,7 +136,7 @@
   function fixScreen() {
     var fx = fixes(), ps = passes();
     if (!fx.length) { location.hash = '#done'; return ''; }
-    var list = S.tab === 'fix' ? fx.map(fixCard).join('') : passList(ps);
+    var list = S.tab === 'fix' ? '<div class="cards">' + fx.map(fixCard).join('') + '</div>' : passList(ps);
     return topbarWhite() + progress(3) +
       '<main><div><h1 class="title">' + fx.length + ' change' + (fx.length === 1 ? '' : 's') + ' to make</h1><p class="sub">' + esc(meta()) + '. Fix these, then check again.</p></div>' +
       '<div class="tabs" role="tablist" aria-label="Results"><button class="tab" role="tab" data-tab="fix" aria-selected="' + (S.tab === 'fix') + '">To fix <span class="count fix">' + fx.length + '</span></button>' +
@@ -265,9 +265,9 @@
     }
   }
 
-  function teamsLink(label) {
-    if (!WORKFLOW_URL) return '<button class="linkbtn" type="button" data-act="copyreport" style="all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;color:#0500b3;font-family:\'Mozilla Text\',sans-serif;font-weight:600;font-size:15px;cursor:pointer">Copy report for Marketing</button>';
-    return '<button class="linkbtn" type="button" data-act="send" style="all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;color:#0500b3;font-family:\'Mozilla Text\',sans-serif;font-weight:600;font-size:15px;cursor:pointer">' + (S.sent ? 'Sent to Marketing' : (label || 'Send report to Marketing on Teams')) + '</button>';
+  function teamsLink() {
+    if (!WORKFLOW_URL) return '<button class="linkbtn" type="button" data-act="copyreport">Copy report for Marketing</button>';
+    return '<button class="linkbtn" type="button" data-act="send">' + (S.sent ? 'Sent to the Marketing Team' : 'Get help from the Marketing Team') + '</button>';
   }
   function card() {
     var fx = fixes(), ps = passes(), body = [
@@ -309,7 +309,7 @@
   function sendReport() {
     if (S.sent) return;
     fetch(WORKFLOW_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(card()) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; toast('Sent to the Marketing channel'); render(); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; toast('Sent to the Marketing Team'); render(); })
       .catch(function () { copy(report()); toast('Could not send. The report is copied, so paste it in the Marketing channel.'); });
   }
   function report() {
