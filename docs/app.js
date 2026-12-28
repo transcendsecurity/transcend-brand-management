@@ -191,7 +191,7 @@
   var FONT_ART = '<div class="fonts">' +
     '<figure><img class="specimg" src="assets/microgramma-sample.png" alt="Microgramma Extd Bold: YOUR TRUSTED SECURITY ADVISOR. Medium: SECTION LABEL"><figcaption><b>Microgramma Extd</b> Bold for H1, Medium for H2 and section labels</figcaption></figure>' +
     '<figure><div class="spec" style="font-family:Inter,sans-serif;font-weight:600">Peace of mind, around the clock.</div><div class="spec2" style="font-family:Inter,sans-serif">Inter Regular for body text. SemiBold for subheads, Bold for social headlines. Always sentence case.</div><figcaption><b>Inter</b> headlines, subheads and body</figcaption></figure>' +
-    '<figure><div class="spec" style="font-family:\'Mozilla Text\',sans-serif;font-weight:600">(866) WE SEE YOU</div><div class="spec2" style="font-family:\'Mozilla Text\',sans-serif">1080 × 1350 · info@transcendsecurity.com · 24 hours</div><figcaption><b>Mozilla Text</b> phone numbers, emails and numbers</figcaption></figure></div>';
+    '<figure><div class="spec" style="font-family:\'Mozilla Text\',sans-serif;font-weight:600">(866) WE-SEE-YOU</div><div class="spec2" style="font-family:\'Mozilla Text\',sans-serif">1080 × 1350 · info@transcendsecurity.com · 24 hours</div><figcaption><b>Mozilla Text</b> phone numbers, emails and numbers</figcaption></figure></div>';
   function paletteArt() {
     var main = ['Transcend Blue', 'Mega Blue', 'Ciel Blue', 'Chrome', 'Black', 'Cloud', 'American Jean', 'Amiri Blue', 'G-Shock', 'Blaze', 'Ciel Blue 400', 'Shade'];
     return '<div class="palette">' + main.map(function (n) {

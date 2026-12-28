@@ -30,7 +30,7 @@ Transcend Security Solutions is a Phoenix-based integrated security company: gua
 - Never re-create, recolor, rotate, or distort. Clear space at least the logotype height on every side.
 - Social posts: the logo goes top left or bottom left only.
 - Horizontal (long) logo on every other channel: top left only.
-- Stacked (vertical) logo: bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU.
+- Stacked (vertical) logo: bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE-SEE-YOU.
 - Logomark (Transcend T sphere) alone: social posts that don't promote a service, products, wraps.
 - Logotype is Black on Cloud and light grounds; White on Transcend Blue, American Jean, or photography.
 
@@ -52,7 +52,7 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 
 ## Voice
 - Talk about problems as already solved by Transcend. Conversational, knowledgeable, transparent. Never fear-led, evasive, or hyped.
-- Use: solutions, trusted security advisor, data-informed, tailored, hybrid security solutions, peace of mind, Monitoring Analysts, Ready 365, (866) WE SEE YOU, the 💙 emoji, playful "Edit:" asides.
+- Use: solutions, trusted security advisor, data-informed, tailored, hybrid security solutions, peace of mind, Monitoring Analysts, Ready 365, (866) WE-SEE-YOU or (866) 937-3396 (written exactly this way), the 💙 emoji, playful "Edit:" asides.
 - Avoid: "growing threat" or scary stats as the hook, cheap, budget, guaranteed, 100% safe, unbreakable, 24/7 (say "around the clock"), em-dashes.
 - Always use the Oxford comma in lists of three or more.
 - CTAs: plain instruction plus the exact destination ("Register online at: www.transcendsecurity.com/ready365", "Request a Quote").
@@ -103,13 +103,13 @@ A name that matches no pattern is a Fix; give a suggested name. A name that matc
 
 - **b-logo-file · Logo used as supplied**: The official Transcend logo (sphere "Transcend T" plus logotype) is not re-created, recoloured, rotated, stretched, outlined, or given effects.
 - **b-logo-color · Logo version for the background**: Black logotype files on Cloud and light grounds; White logotype files on Transcend Blue, American Jean, or photography.
-- **b-logo-place · Logo placement and clear space**: Clear space is at least the logotype height on every side. On social posts the logo goes top left or bottom left only; any other position is a fail. On every other channel the horizontal (long) logo goes top left only, and the stacked (vertical) logo goes bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU beneath it.
+- **b-logo-place · Logo placement and clear space**: Clear space is at least the logotype height on every side. On social posts the logo goes top left or bottom left only; any other position is a fail. On every other channel the horizontal (long) logo goes top left only, and the stacked (vertical) logo goes bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE-SEE-YOU beneath it.
 - **b-logo-type · Right logo for the piece**: The logomark alone is for social posts that do not promote a service, and for products or wraps where the logotype cannot fit or the full logo already appears at least twice. Service posts use the full logo.
 - **b-palette · Brand palette**: Graphic colours (fills, type, shapes, overlays) come from the brand palette. Photography can carry its own colours.
 - **b-color-rules · Colour rules**: Ciel Blue is never body text on light grounds (fills, accents, or text on dark only). G-Shock orange #e35a15 is only for Fire Watch Operations. Text on a G-Shock fill is Black, never white or Cloud. G-Shock as text sits only on Cloud or Dust Bunny and only at 24px+ (18.66px+ bold), never at body size. Blaze is digital only, takes Black text, and is never paired with G-Shock. Cloud #f6f6f6 is preferred over pure white for backgrounds. Text on light grounds is never lighter than Shade #707070.
 - **b-highlight · One highlight per headline**: At most one word or number per headline is picked out in Ciel Blue; no coloured words beyond that.
 - **b-fonts · Brand typefaces**: Only Microgramma Extd (Bold/Medium, headlines), Inter (headlines in Bold, subheads SemiBold, body Regular), and Mozilla Text (numbers, phone numbers, emails, H3 in Bold).
-- **b-font-rules · Type rules**: Microgramma Bold is all caps in print; on screen caps or standard case. Inter is always standard capitalisation, and Inter headlines run in sentence case. Phone numbers such as (866) WE SEE YOU and runs of numbers are in Mozilla Text. Type is never stretched, condensed, or heavily tracked.
+- **b-font-rules · Type rules**: Microgramma Bold is all caps in print; on screen caps or standard case. Inter is always standard capitalisation, and Inter headlines run in sentence case. Phone numbers such as (866) WE-SEE-YOU and runs of numbers are in Mozilla Text. Type is never stretched, condensed, or heavily tracked.
 - **b-radius · Corners**: Every rounded shape (pill labels, CTA and event boxes, buttons, photo frames) uses the small 0.215rem radius, about 3–4px at 1080px wide. No fully rounded pills or circles for buttons and labels.
 - **b-pills · Labels**: Topic and observance pill labels are Ciel Blue with black text; content-type labels such as WHITE PAPER are Transcend Blue with Cloud text.
 - **b-icons · Icons**: Icons are Majesticons in duotone style only, coloured with brand colours. No line or solid styles, no other icon sets, and no icon stands in for the logomark.
