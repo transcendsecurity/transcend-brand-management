@@ -19,7 +19,7 @@ A brand check app for coworkers outside Marketing who make their own pieces. It 
 ### What it checks
 
 1. Size and shape for where the piece runs (feed 1080 × 1350, square, Story or Reel, one-pager).
-2. File name against the naming patterns, with a suggested name.
+2. File name against the naming patterns (dates as yyyymmdd), with a suggested name.
 3. Colors against the brand palette, including the G-Shock rules for Fire Watch.
 4. The caption against the voice and word list (optional).
 5. Logo and fonts as a guided self-check, since they can't be checked reliably from pixels.
@@ -28,7 +28,11 @@ The rules live in `docs/app.js` (`PALETTE`, `SHAPES`, `TOPICS`, `BANNED`, `NAME_
 
 ### Turn on GitHub Pages
 
-Settings > Pages > Build and deployment: Source "Deploy from a branch", Branch `main`, folder `/docs`. The app is then at https://transcendsecurity.github.io/transcend-brand-management/.
+Settings > Pages > Build and deployment: Source "GitHub Actions". The workflow in `.github/workflows/pages.yml` then publishes the app and `transcend-brand-reference.md` (as `brand-reference.md`) every time `main` changes. The app is at https://transcendsecurity.github.io/transcend-brand-management/ and the live rules at https://transcendsecurity.github.io/transcend-brand-management/brand-reference.md, which the ChatGPT checker reads too.
+
+### Live rules
+
+The app reads `brand-reference.md` each time it opens. Its guidelines page shows the reference's Logo, Palette, Typography, Voice, Channel sizes and File naming sections, and the color and word checks use its palette and "Avoid" list. Size presets and file-name patterns are still in `docs/app.js`. "Open the full Brand Guidelines" links to the Brand Guidelines in Claude (`BRAND_GUIDELINES_URL`); share that with "Anyone with the link" so people without Claude can open it.
 
 ### Add it to Teams
 
@@ -37,4 +41,7 @@ Settings > Pages > Build and deployment: Source "Deploy from a branch", Branch `
 
 ### Settings
 
-`MARKETING_EMAIL` at the top of `docs/app.js` sets who "Message Marketing on Teams" opens a chat with.
+At the top of `docs/app.js`:
+
+1. `WORKFLOW_URL`: the address of the Teams workflow "Post to a channel when a webhook request is received" for the Marketing channel. Reports post there as a card. Empty means "Copy report for Marketing" instead.
+2. `BRAND_GUIDELINES_URL`: the living Brand Guidelines.

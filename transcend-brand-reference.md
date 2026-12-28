@@ -28,7 +28,8 @@ Transcend Security Solutions is a Phoenix-based integrated security company: gua
 
 ## Logo
 - Never re-create, recolor, rotate, or distort. Clear space at least the logotype height on every side.
-- Horizontal (long) logo: top left only, on every channel.
+- Social posts: the logo goes top left or bottom left only.
+- Horizontal (long) logo on every other channel: top left only.
 - Stacked (vertical) logo: bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU.
 - Logomark (Transcend T sphere) alone: social posts that don't promote a service, products, wraps.
 - Logotype is Black on Cloud and light grounds; White on Transcend Blue, American Jean, or photography.
@@ -52,7 +53,7 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 ## Voice
 - Talk about problems as already solved by Transcend. Conversational, knowledgeable, transparent. Never fear-led, evasive, or hyped.
 - Use: solutions, trusted security advisor, data-informed, tailored, hybrid security solutions, peace of mind, Monitoring Analysts, Ready 365, (866) WE SEE YOU, the 💙 emoji, playful "Edit:" asides.
-- Avoid: "growing threat" or scary stats as the hook, cheap, budget, guaranteed, 100% safe, unbreakable, em-dashes.
+- Avoid: "growing threat" or scary stats as the hook, cheap, budget, guaranteed, 100% safe, unbreakable, 24/7 (say "around the clock"), em-dashes.
 - Always use the Oxford comma in lists of three or more.
 - CTAs: plain instruction plus the exact destination ("Register online at: www.transcendsecurity.com/ready365", "Request a Quote").
 
@@ -64,14 +65,14 @@ Majesticons in duotone style only, coloured with brand colours. No line or solid
 - Slides: 1920 x 1080.
 
 ## File naming
-Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM) and social platforms (IG, FB, LI, TT, YT, and LinkTree written in full). Other platforms are in sentence case: Web, Email, Print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
+Names are lowercase except two parts: the department code with its M (SxM, TxM, AxM, OxM, TMxM, BxM), the brand name on external files (Transcend-Security) and social platforms (IG, FB, LI, TT, YT, and LinkTree written in full). Other platforms are in sentence case: Web, Email, Print. Underscores separate fields; hyphens join words inside a field. The extension is lowercase. A file must match one of these patterns:
 
-1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring. Stage: wip, or a version like v1.
+1. Internal documents: `tss-yyyy-yy_[Dept]xM_documenttype_document-topic-with-hyphens_stage`, e.g. `tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf`. The year is a range (2026-27). Departments: S Sales, T Technology, A Administration, O Operations, TM Monitoring, B Marketing (Marketing-only files). Stage: wip, or a version like v1.
 2. Images and social files: `yyyymmdd-tss-PLATFORM_campaign_version`, e.g. `20261222-tss-IG_ready365_v2.png`
 3. Long-form public content: `yyyymmdd-tss-PLATFORM_campaigncategory_topic-with-hyphens_version`, e.g. `20261222-tss-LI_ready365_fire-safety_v1.png`
 4. Digital public content (media): `yyyymmdd_PLATFORM-size_campaign_version`, e.g. `20261222_LI-1200x627_ready365_v3.jpg`
-5. Brand management assets: `tss (or the brand name)_assettype_variant-context`, e.g. `tss_logo_horizontal-white.png`
-6. Brand management assets, dated: `tss (or the brand name)_assettype_variant-context_yyyymmdd`, e.g. `tss_template_ig-post_20261201.png`
+5. Brand management assets: `tss_assettype_variant-context` for files kept inside Transcend, e.g. `tss_logo_horizontal-white.png`; `Transcend-Security_assettype_variant-context` for files sent outside the company, e.g. `Transcend-Security_logo_horizontal-white.png`.
+6. Brand management assets, dated: the same with `_yyyymmdd` at the end, e.g. `tss_template_ig-post_20261201.png` (internal) or `Transcend-Security_template_ig-post_20261201.png` (external).
 
 Versions: v1, v2, and so on. Dates are written yyyymmdd with no hyphens (20261228) and must be real calendar dates.
 A name that matches no pattern is a Fix; give a suggested name. A name that matches but has the wrong capitals, an unknown department, platform, or stage, a wrong year range, or an impossible date is a Check; give the corrected name.
@@ -102,7 +103,7 @@ A name that matches no pattern is a Fix; give a suggested name. A name that matc
 
 - **b-logo-file · Logo used as supplied**: The official Transcend logo (sphere "Transcend T" plus logotype) is not re-created, recoloured, rotated, stretched, outlined, or given effects.
 - **b-logo-color · Logo version for the background**: Black logotype files on Cloud and light grounds; White logotype files on Transcend Blue, American Jean, or photography.
-- **b-logo-place · Logo placement and clear space**: Clear space is at least the logotype height on every side. The horizontal (long) logo goes top left only. The stacked (vertical) logo goes bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU beneath it. This applies to every channel, social included: any other position is a fail.
+- **b-logo-place · Logo placement and clear space**: Clear space is at least the logotype height on every side. On social posts the logo goes top left or bottom left only; any other position is a fail. On every other channel the horizontal (long) logo goes top left only, and the stacked (vertical) logo goes bottom left, bottom right, bottom center, or top center; for events the logotype may move up to fit (866) WE SEE YOU beneath it.
 - **b-logo-type · Right logo for the piece**: The logomark alone is for social posts that do not promote a service, and for products or wraps where the logotype cannot fit or the full logo already appears at least twice. Service posts use the full logo.
 - **b-palette · Brand palette**: Graphic colours (fills, type, shapes, overlays) come from the brand palette. Photography can carry its own colours.
 - **b-color-rules · Colour rules**: Ciel Blue is never body text on light grounds (fills, accents, or text on dark only). G-Shock orange #e35a15 is only for Fire Watch Operations. Text on a G-Shock fill is Black, never white or Cloud. G-Shock as text sits only on Cloud or Dust Bunny and only at 24px+ (18.66px+ bold), never at body size. Blaze is digital only, takes Black text, and is never paired with G-Shock. Cloud #f6f6f6 is preferred over pure white for backgrounds. Text on light grounds is never lighter than Shade #707070.
@@ -120,6 +121,6 @@ A name that matches no pattern is a Fix; give a suggested name. A name that matc
 ### Copy and voice
 
 - **c-voice · Transcend voice**: Problems are shown as already solved by Transcend; the tone is a friendly, knowledgeable local advisor; never fear-led, evasive, or hyped.
-- **c-words · Word choice**: Avoids "growing threat" or scary stats as the hook, "cheap", "budget", "guaranteed", "100% safe", "unbreakable", and em-dashes. Lists of three or more use the Oxford comma (a comma before the final "and" or "or"). Uses Transcend terms (solutions, data-informed, tailored, peace of mind, Monitoring Analysts) where natural.
+- **c-words · Word choice**: Avoids "growing threat" or scary stats as the hook, "cheap", "budget", "guaranteed", "100% safe", "unbreakable", "24/7" (say "around the clock"), and em-dashes. Lists of three or more use the Oxford comma (a comma before the final "and" or "or"). Uses Transcend terms (solutions, data-informed, tailored, peace of mind, Monitoring Analysts) where natural.
 - **c-cta · CTA wording**: CTAs are a plain instruction plus the exact destination, e.g. "Register online at: www.transcendsecurity.com/ready365", "Swipe to learn more", "Request a Quote".
 - **c-caption · Caption**: If a caption is given: it fits the voice (behind-the-scenes posts use a short label with 💙 and an "Edit:" aside; stat posts give the stat, why it matters, the source, and a closing question), and does not reveal client names or sites.

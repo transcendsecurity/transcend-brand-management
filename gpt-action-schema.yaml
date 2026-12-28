@@ -4,9 +4,9 @@ info:
   description: Fetches the current Transcend Security brand rules from GitHub before each review.
   version: 1.0.0
 servers:
-  - url: https://raw.githubusercontent.com
+  - url: https://transcendsecurity.github.io
 paths:
-  /transcendsecurity/transcend-brand-rules/main/transcend-brand-reference.md:
+  /transcend-brand-management/brand-reference.md:
     get:
       operationId: getBrandReference
       summary: Get the current brand guidelines and the checker's rules

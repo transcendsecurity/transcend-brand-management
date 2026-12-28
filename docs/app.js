@@ -5,7 +5,13 @@
   'use strict';
 
   // ---------- Settings ----------
-  var MARKETING_EMAIL = 'micaela.harp@transcendsecurity.com'; // who "Message Marketing on Teams" opens a chat with
+  // Teams workflow address ("Post to a channel when a webhook request is received"). Reports are posted to that channel.
+  // Leave empty to offer "Copy report for Marketing" instead.
+  var WORKFLOW_URL = '';
+  // The living Brand Guidelines. Share it with "Anyone with the link" so people without Claude can open it.
+  var BRAND_GUIDELINES_URL = 'https://claude.ai/artifact/AQnqEkgVaVSmwWDgK1ySE5';
+  // The rules the checks use, published next to the app by .github/workflows/pages.yml.
+  var REFERENCE_URL = 'brand-reference.md';
   var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -50,6 +56,7 @@
   ];
 
   // ---------- State ----------
+  var REF = { md: '', updated: '', loaded: false, failed: false };
   var S = { file: null, url: '', imgW: 0, imgH: 0, canvas: null, shape: 'feed', topic: null, caption: '', results: null, tab: 'fix', view: 'fixes', self: {}, error: '' };
   var app = document.getElementById('app');
   var input = document.getElementById('file');
@@ -174,22 +181,109 @@
       '<main><div><h1 class="title">Cute! Ready to go.</h1><p class="sub">' + esc(meta()) + '. Every brand basic passes, so nothing needs to change.</p></div>' +
       '<h2 style="margin:4px 0 0">All ' + ps.length + ' basics pass</h2>' + passList(ps) +
       '<p class="note"><b>Before you post:</b> partner names and badges still need the Brand Manager\'s OK, and anything made with Generative AI needs written approval.</p>' +
-      '</main><div class="footer"><button class="btn" type="button" data-act="reset">Check another design</button>' + teamsLink('Send report to Marketing on Teams') + '</div>';
+      '</main><div class="footer"><button class="btn" type="button" data-act="reset">Check another design</button>' + teamsLink() + '</div>';
   }
 
   function guide() {
+    if (REF.loaded) return liveGuide();
     var sec = function (id, title, items) { return '<section id="guide-' + id + '"><h2>' + title + '</h2><ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></section>'; };
     return topbarWhite() + '<main class="guide"><a class="back" href="' + (S.results ? '#fixes' : '#home') + '">' + ARROW + 'Back</a><h1 class="title">The five basics</h1>' +
       sec('logo', 'Logo', ['Use the logo files exactly as supplied. Never re-create, recolor, rotate, stretch or add effects.', 'Social posts: the logo goes top left or bottom left only.', 'Other pieces: the horizontal (long) logo goes top left. The stacked logo goes bottom left, bottom right, bottom center or top center.', 'Keep clear space of at least the logotype\'s height on every side.', 'Black logotype on Cloud and light grounds. White logotype on Transcend Blue, American Jean or photos.', 'The logomark (the T sphere) alone is for posts that don\'t promote a service.']) +
       sec('color', 'Colors', ['Transcend Blue ' + sw('#0500b3') + '#0500b3 leads. Use Cloud ' + sw('#f6f6f6') + '#f6f6f6 in place of pure white.', 'G-Shock orange ' + sw('#e35a15') + '#e35a15 is for Fire Watch Operations only. Text on it is Black ' + sw('#000000') + '#000000.', 'Ciel Blue ' + sw('#0ab8ed') + '#0ab8ed is for fills and accents. On light grounds, Ciel text uses Ciel Blue 400 ' + sw('#066e8e') + '#066e8e.', 'Blaze ' + sw('#ff5f15') + '#ff5f15 is digital only and never paired with G-Shock.', 'Text on light grounds is never lighter than Shade ' + sw('#707070') + '#707070.', 'At most one word or number per headline in Ciel Blue.']) +
       sec('fonts', 'Fonts', ['Only Microgramma Extd, Inter and Mozilla Text.', 'Inter for headlines (Bold), subheads (SemiBold) and body (Regular), in sentence case.', 'Mozilla Text for phone numbers, emails and runs of numbers.', 'Never stretch, condense or heavily track type.']) +
       sec('wording', 'Wording', ['Show problems as already solved by Transcend. Friendly, knowledgeable, never fear-led or hyped.', 'Avoid: cheap, budget, guaranteed, 100% safe, unbreakable, "growing threat," 24/7 (say "around the clock") and em dashes.', 'Use the Oxford comma in lists of three or more.', 'CTAs are a plain instruction plus the exact destination, like "Request a Quote."', 'Partner names and badges need the Brand Manager\'s OK first.']) +
-      sec('size', 'Size and file name', ['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxM_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf</span>.', 'Lowercase, except department codes (SxM, TxM, AxM, OxM, TMxM, BxM) and platforms (IG, FB, LI, TT, YT).']) +
+      sec('size', 'Size and file name', ['Instagram, Facebook or LinkedIn feed: 1080 × 1350 (4:5). Square: 1080 × 1080. Story or Reel: 1080 × 1920.', 'One-pager: 8.5 × 11 in, or 2550 × 3300 px.', 'Images and social files: <span class="mono">yyyymmdd-tss-PLATFORM_campaign_v1</span>, like <span class="mono">20261228-tss-IG_fire-watch_v1.png</span>.', 'Internal documents: <span class="mono">tss-yyyy-yy_DeptxM_type_topic_stage</span>, like <span class="mono">tss-2026-27_SxM_onepager_mobile-surveillance-trailers_wip.pdf</span>.', 'Lowercase, except department codes (SxM, TxM, AxM, OxM, TMxM, BxM), platforms (IG, FB, LI, TT, YT) and Transcend-Security.', 'Brand assets start with tss inside Transcend, and Transcend-Security when the file goes outside the company.']) +
+      '<a class="btn" href="' + BRAND_GUIDELINES_URL + '" target="_blank" rel="noopener">Open the full Brand Guidelines</a>' +
+      '<p class="sub">' + (REF.failed ? 'The live rules could not be loaded, so this is the built-in copy. ' : '') + 'Questions go to Marketing.</p></main>';
+  }
+
+  // Sections of the live reference shown for each basic
+  var GUIDE_MAP = [['logo', 'Logo', ['Logo']], ['color', 'Colors', ['Palette']], ['fonts', 'Fonts', ['Typography']], ['wording', 'Wording', ['Voice']], ['size', 'Size and file name', ['Channel sizes', 'File naming']], ['social', 'Social posts', ['Social posts']], ['more', 'Icons and imagery', ['Icons', 'Imagery']]];
+  function refSection(title) {
+    var re = new RegExp('^## ' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'm'), m = REF.md.match(re);
+    if (!m) return '';
+    var rest = REF.md.slice(m.index + m[0].length), end = rest.search(/^## /m);
+    return (end < 0 ? rest : rest.slice(0, end)).trim();
+  }
+  function mdInline(t) {
+    return esc(t).replace(/`([^`]+)`/g, '<span class="mono">$1</span>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/#([0-9a-fA-F]{6})\b/g, function (m0) { return sw(m0) + m0; });
+  }
+  function mdBlock(md) {
+    var out = '', list = null;
+    md.split('\n').forEach(function (line) {
+      var li = line.match(/^\s*(?:-|\d+\.)\s+(.*)$/);
+      if (li) { if (!list) { out += '<ul>'; list = true; } out += '<li>' + mdInline(li[1]) + '</li>'; return; }
+      if (list) { out += '</ul>'; list = null; }
+      if (/^### /.test(line)) out += '<h3 style="font-size:15px;margin:10px 0 4px">' + mdInline(line.slice(4)) + '</h3>';
+      else if (line.trim()) out += '<p style="margin:6px 0;font-size:14px;line-height:1.55">' + mdInline(line) + '</p>';
+    });
+    if (list) out += '</ul>';
+    return out;
+  }
+  function liveGuide() {
+    var body = GUIDE_MAP.map(function (g) {
+      var html = g[2].map(function (t) { var sct = refSection(t); return sct ? (g[2].length > 1 ? '<h3 style="font-size:15px;margin:10px 0 4px">' + t + '</h3>' : '') + mdBlock(sct) : ''; }).join('');
+      return html ? '<section id="guide-' + g[0] + '"><h2>' + g[1] + '</h2>' + html + '</section>' : '';
+    }).join('');
+    return topbarWhite() + '<main class="guide"><a class="back" href="' + (S.results ? '#fixes' : '#home') + '">' + ARROW + 'Back</a><h1 class="title">Brand Guidelines</h1>' +
+      '<p class="sub" style="margin:0">Live from the Transcend brand reference' + (REF.updated ? ', updated ' + esc(REF.updated) : '') + '.</p>' +
+      '<a class="btn" href="' + BRAND_GUIDELINES_URL + '" target="_blank" rel="noopener">Open the full Brand Guidelines</a>' + body +
       '<p class="sub">Questions go to Marketing.</p></main>';
+  }
+  function loadReference() {
+    fetch(REFERENCE_URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      var lm = r.headers.get('Last-Modified'); if (lm) { var d = new Date(lm); if (!isNaN(d)) REF.updated = d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); }
+      return r.text();
+    }).then(function (md) {
+      REF.md = md; REF.loaded = true; applyReference();
+      if ((location.hash || '').indexOf('#guide') === 0) render();
+    }).catch(function () { REF.failed = true; });
+  }
+  // Pull the palette and the words to avoid from the live reference, keeping the built-in lists as a fallback.
+  function applyReference() {
+    var pal = refSection('Palette');
+    if (pal) {
+      var names = {}; PALETTE.forEach(function (p) { names[p.hex] = p.name; });
+      var found = {}, m, re = /([A-Z][A-Za-z-]*(?: [A-Z][A-Za-z-]*)*(?: \d+| airy)?)? ?#([0-9a-fA-F]{6})\b/g;
+      while ((m = re.exec(pal))) { var hex = '#' + m[2].toLowerCase(); if (!found[hex]) found[hex] = names[hex] || (m[1] ? m[1].trim() : hex); }
+      if (Object.keys(found).length > 10) {
+        found['#ffffff'] = found['#ffffff'] || 'White';
+        PALETTE = Object.keys(found).map(function (h) { return { name: found[h], hex: h, rgb: hexRgb(h) }; });
+      }
+    }
+    var voice = refSection('Voice'), av = voice.match(/^- Avoid:(.*)$/m);
+    if (av) {
+      var known = BANNED.map(function (b) { return b[1].replace(/"/g, '').toLowerCase(); });
+      av[1].replace(/\([^)]*\)/g, '').split(',').forEach(function (raw) {
+        var w = raw.replace(/["“”.]/g, '').replace(/ or scary stats as the hook/i, '').trim();
+        if (!w || /em-?dash/i.test(w)) return;
+        if (known.some(function (k) { return k.indexOf(w.toLowerCase()) === 0 || w.toLowerCase().indexOf(k) === 0; })) return;
+        BANNED.push([new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), '"' + w + '"', 'It\'s on the Brand Guidelines\' list of words to avoid.']);
+      });
+    }
   }
 
   function teamsLink(label) {
-    return '<a class="linkbtn" target="_blank" rel="noopener" href="' + teamsUrl() + '">' + (label || 'Message Marketing on Teams') + '</a>';
+    if (!WORKFLOW_URL) return '<button class="linkbtn" type="button" data-act="copyreport" style="all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;color:#0500b3;font-family:\'Mozilla Text\',sans-serif;font-weight:600;font-size:15px;cursor:pointer">Copy report for Marketing</button>';
+    return '<button class="linkbtn" type="button" data-act="send" style="all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;color:#0500b3;font-family:\'Mozilla Text\',sans-serif;font-weight:600;font-size:15px;cursor:pointer">' + (S.sent ? 'Sent to Marketing' : (label || 'Send report to Marketing on Teams')) + '</button>';
+  }
+  function card() {
+    var fx = fixes(), ps = passes(), body = [
+      { type: 'TextBlock', text: 'Pocket Brand Manager check', weight: 'Bolder', size: 'Medium' },
+      { type: 'FactSet', facts: [{ title: 'File', value: S.file ? S.file.name : '' }, { title: 'Piece', value: meta() }, { title: 'Result', value: fx.length ? fx.length + ' to fix' : 'Everything passes' }] }
+    ];
+    if (fx.length) body.push({ type: 'TextBlock', wrap: true, text: fx.map(function (r, i) { return (i + 1) + '. **' + r.basic + ':** ' + r.plain; }).join('\n\n') });
+    if (ps.length) body.push({ type: 'TextBlock', wrap: true, isSubtle: true, text: 'Passing: ' + ps.map(function (r) { return r.basic; }).join(', ') });
+    if (S.note) body.push({ type: 'TextBlock', wrap: true, text: 'Note: ' + S.note });
+    return { type: 'message', attachments: [{ contentType: 'application/vnd.microsoft.card.adaptive', contentUrl: null, content: { $schema: 'http://adaptivecards.io/schemas/adaptive-card.json', type: 'AdaptiveCard', version: '1.4', body: body } }] };
+  }
+  function sendReport() {
+    if (S.sent) return;
+    fetch(WORKFLOW_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(card()) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; toast('Sent to the Marketing channel'); render(); })
+      .catch(function () { copy(report()); toast('Could not send. The report is copied, so paste it in the Marketing channel.'); });
   }
   function report() {
     var fx = fixes(), ps = passes();
@@ -199,7 +293,6 @@
     if (ps.length) lines.push('Passing: ' + ps.map(function (r) { return r.basic; }).join(', '));
     return lines.join('\n');
   }
-  function teamsUrl() { return 'https://teams.microsoft.com/l/chat/0/0?users=' + encodeURIComponent(MARKETING_EMAIL) + '&message=' + encodeURIComponent(report()); }
 
   // ---------- Loading files ----------
   function loadFile(f) {
@@ -256,7 +349,7 @@
     R.push(selfFonts());
     // keep one pass row per basic; fixes first
     S.results = R.filter(Boolean);
-    S.tab = 'fix'; S.view = 'fixes';
+    S.tab = 'fix'; S.view = 'fixes'; S.sent = false;
   }
 
   function checkSize(s) {
@@ -388,6 +481,8 @@
     if (el.dataset.view) { S.view = el.dataset.view; render(); return; }
     if (el.dataset.self) { S.self[el.dataset.self] = el.dataset.v; if (!fixes().length) location.hash = '#done'; render(); return; }
     if (el.dataset.copy) { copy(el.dataset.copy); return; }
+    if (el.dataset.act === 'send') { sendReport(); return; }
+    if (el.dataset.act === 'copyreport') { copy(report()); return; }
     if (el.dataset.act === 'again') { S.results = null; S.self = {}; location.hash = '#home'; render(); input.value = ''; return; }
     if (el.dataset.act === 'reset') { S.results = null; S.file = null; S.canvas = null; S.topic = null; S.caption = ''; S.self = {}; location.hash = '#home'; render(); input.value = ''; return; }
   });
@@ -397,5 +492,6 @@
   ['dragleave', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); var d = document.getElementById('drop'); if (d) d.classList.remove('over'); }); });
   document.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f && (location.hash === '' || location.hash === '#home')) loadFile(f); });
   window.addEventListener('hashchange', render);
+  loadReference();
   render();
 })();
